@@ -16,6 +16,10 @@ create table if not exists public.tickets (
 
 -- Row Level Security: the dashboard (publishable key, anon role) may only read.
 -- n8n writes with the secret key, which bypasses RLS.
+-- Table privileges. Since 30 Oct 2026 Supabase no longer grants new public tables automatically.
+grant select on public.tickets to anon;
+grant select, insert, update on public.tickets to service_role;
+
 alter table public.tickets enable row level security;
 
 drop policy if exists "Public read for demo" on public.tickets;

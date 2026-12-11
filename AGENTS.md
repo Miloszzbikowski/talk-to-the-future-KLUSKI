@@ -29,6 +29,12 @@ Team of 4. All code, comments, commits, docs and UI copy are in English.
 - They care about security and digital sovereignty (ISO 27001, NIS-2, DORA). Keeping data in the EU is a selling point.
 - Their customers are businesses and institutions, so our solution should be sellable B2B through WorldDirect/A1.
 
+## Knowledge base (read before deciding)
+`research/knowledge-base.md` holds verified, sourced research compiled on 11 Dec 2026: EU AI Act and GDPR rules for voice agents, Austrian call-recording and accessibility law, pitch statistics, WorldDirect/A1 facts, reference cases, tool limits and build gotchas for ElevenLabs, n8n and Supabase.
+- Before product, architecture, compliance or pitch decisions, read the relevant section (search by heading; do not load the whole file if one section answers the question).
+- Use numbers only from that file or from a new official source you cite. Never invent statistics.
+- Respect its labels: [PROJECTION], [INFERENCE], [GAP], [MEDIA], [VENDOR].
+
 ## Stack
 - Voice agent: ElevenLabs Agents (alternative: fonio.ai if the challenge is phone-first and German-language).
 - Automation and actions: n8n Cloud. The agent calls n8n through webhook tools.
