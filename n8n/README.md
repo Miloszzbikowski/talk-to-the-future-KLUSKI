@@ -10,4 +10,4 @@ Workflows we need:
 - POST webhook: the agent sends a ticket, n8n appends a row to the Sheet
 - GET webhook: the dashboard asks for tickets, n8n returns Sheet rows as JSON
 
-Payloads follow the data contract in the root `CLAUDE.md`. Do not commit real webhook URLs or credentials.
+Payloads follow the data contract in the root `AGENTS.md`. Do not commit real webhook URLs or credentials.
