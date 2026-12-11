@@ -32,14 +32,19 @@ Team of 4. All code, comments, commits, docs and UI copy are in English.
 ## Stack
 - Voice agent: ElevenLabs Agents (alternative: fonio.ai if the challenge is phone-first and German-language).
 - Automation and actions: n8n Cloud. The agent calls n8n through webhook tools.
-- Data store: Google Sheet. Only n8n reads and writes it (Google Sheets node). Sheet columns match the data contract below.
+- Data store: Supabase (Postgres), project `dzqzmgcoyzonfjdfjkmh` in an EU region (Ireland, eu-west-1), table `public.tickets`. Schema is already applied and seeded with 3 sample rows.
+  - n8n writes rows with the Supabase node using the secret key (`sb_secret_...`). The secret key bypasses Row Level Security, so it lives only in the n8n credential.
+  - RLS is on. The `anon` role may only `select` (demo data only, no real personal data).
+  - Realtime is enabled on `tickets`, so new rows appear in the dashboard without polling.
+  - Fallback if Supabase fails on the day: n8n data table.
 - Dashboard: React + Vite + TypeScript + Tailwind CSS, built with Claude Code or Codex in `dashboard/`.
-  The dashboard never talks to Google directly. It reads data from an n8n GET webhook that returns rows as JSON.
+  Reads `tickets` directly with `@supabase/supabase-js` and the publishable key, and subscribes to Realtime inserts.
+  Do not read data through n8n webhooks: every webhook call counts as an n8n execution (trial cap: 1,000).
 - Partner credits available: ElevenLabs, n8n, Lovable, fonio.ai, Granola, Thrad.
 
 ## Data flow
-Caller -> ElevenLabs agent -> n8n webhook (POST) -> Google Sheet
-Dashboard -> n8n webhook (GET) -> Google Sheet rows -> dashboard UI
+Caller -> ElevenLabs agent -> n8n webhook (POST) -> Supabase insert -> n8n returns ticket id -> agent reads it out
+Dashboard -> Supabase select + Realtime subscription -> dashboard UI
 
 ## Repo layout
 | Folder | Area | Contents |
@@ -47,6 +52,7 @@ Dashboard -> n8n webhook (GET) -> Google Sheet rows -> dashboard UI
 | `agent/` | Voice agent | System prompt, first message, FAQ / knowledge base, tool definitions, test scripts |
 | `n8n/` | Automation | Exported n8n workflow JSON, webhook URLs and payload docs |
 | `dashboard/` | Frontend | React app shown in the demo |
+| `supabase/` | Data | `schema.sql`: table, RLS policy, Realtime, seed rows |
 | `pitch/` | Business & pitch | Pitch outline, demo script, market numbers with sources, Q&A prep |
 
 Roles and owners: TODO, assigned at kick-off.
@@ -55,8 +61,8 @@ Roles and owners: TODO, assigned at kick-off.
 All parts must use exactly these field names. Example for a call ticket:
 ```json
 {
-  "id": "string",
-  "created_at": "ISO 8601 timestamp",
+  "id": "number (set by the database, short so the agent can read it out)",
+  "created_at": "ISO 8601 timestamp (set by the database)",
   "caller_name": "string",
   "language": "en | de",
   "intent": "string (one of the intents below)",
@@ -67,6 +73,8 @@ All parts must use exactly these field names. Example for a call ticket:
 }
 ```
 Intents: TODO (3-5 max, for example `report_issue`, `check_status`, `book_appointment`, `talk_to_human`).
+Values are lowercase as listed. n8n normalises what the agent sends (for example "Medium" -> `medium`) before inserting.
+The schema lives in `supabase/schema.sql`; change it through a pull request.
 Changing the contract is a shared change: branch and pull request (see "Git workflow").
 
 ## Environment variables
@@ -74,9 +82,9 @@ Secrets live in `.env` only (gitignored). Never commit keys, never paste them in
 Keep `.env.example` up to date with variable names and empty values:
 - `ELEVENLABS_API_KEY`, `ELEVENLABS_AGENT_ID`
 - `N8N_WEBHOOK_URL` (POST, agent writes tickets)
-- `VITE_N8N_READ_URL` (GET, dashboard reads tickets; Vite only exposes variables prefixed `VITE_`)
+- `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` (dashboard; Vite only exposes variables prefixed `VITE_`)
 - `VITE_USE_MOCK` (`true` = dashboard uses `dashboard/src/mock/tickets.json`)
-- `GOOGLE_SHEET_ID`
+- Never put the Supabase secret key (`sb_secret_...`) in `.env`, the repo or the frontend. It belongs only in the n8n credential.
 
 ## Voice agent rules (agent/)
 - First sentence must say it is an AI assistant (EU AI Act Art. 50 transparency, in force since 2 August 2026).
@@ -102,7 +110,7 @@ Keep `.env.example` up to date with variable names and empty values:
 
 ## How we work
 - Demo over completeness. Build only what the demo scenario needs.
-- Mock data first, so no part waits for another. Seed the Google Sheet with sample rows; the dashboard runs with `VITE_USE_MOCK=true` until the n8n read webhook works.
+- Mock data first, so no part waits for another. `tickets` is seeded with sample rows; the dashboard runs with `VITE_USE_MOCK=true` until it is connected to Supabase.
 - Keep it simple: no auth, no complex infrastructure, no new framework without asking the team.
 - Sync every 60-90 minutes: what works, what blocks, what we cut.
 - Feature freeze 2 hours before pitches. After that: bug fixes, demo rehearsal and a backup screen recording only.
@@ -113,6 +121,7 @@ Keep `.env.example` up to date with variable names and empty values:
 - Prefer the simplest working solution over a clean architecture. This is a one-day prototype.
 - Ask before adding a dependency or changing the data contract.
 - Do not read or print `.env`. Use `.env.example` for variable names.
+- Team members use different agents. Do not rely on tool-specific files or features (for example `.claude/` or `.codex/`) for anything the whole team needs; put shared rules in this file.
 - If a change touches shared files or an area someone else is working on, create a branch and open a pull request instead of pushing to `main`.
 
 ## Commands
