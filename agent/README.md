@@ -9,4 +9,4 @@ Put here:
 - `tools.md`: webhook tool definitions (name, URL variable, payload)
 - `test-scripts.md`: test calls to run before the demo
 
-Rules for the agent are in the root `CLAUDE.md` under "Voice agent rules".
+Rules for the agent are in the root `AGENTS.md` under "Voice agent rules".
