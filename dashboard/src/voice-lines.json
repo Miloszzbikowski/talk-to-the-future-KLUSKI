@@ -1,0 +1,12 @@
+{
+  "note": "Part 2b lines spoken by ContextGiver in the speaker's own voice. voices are filled in by `npm run voices` after cloning; until then stock voices are used.",
+  "voices": {
+    "milosz": { "voice_id": "lh3DpiIvYKliryahXrpY", "cloned": false },
+    "sifiso": { "voice_id": "xvDjI8KMgjF1nCoPoNKX", "cloned": false }
+  },
+  "lines": [
+    { "id": "s6b", "speaker": "milosz", "text": "It takes about 10 minutes. The new shop version overloaded the server." },
+    { "id": "s7", "speaker": "milosz", "text": "Could you tell the customers before half past one?" },
+    { "id": "s8", "speaker": "sifiso", "text": "Yes. I will inform the customers before 13:30." }
+  ]
+}

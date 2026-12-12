@@ -150,7 +150,7 @@ export default function App() {
       else if (e.error === 'network') setMicError('Speech recognition has no network. Use Space to advance.')
     }
     rec.onend = () => {
-      if (wantListening.current) setTimeout(() => { try { rec.start() } catch { /* ignore */ } }, 50)
+      if (wantListening.current) setTimeout(() => { if (wantListening.current) try { rec.start() } catch { /* ignore */ } }, 50)
     }
     recRef.current = rec
     return () => { wantListening.current = false; rec.abort() }

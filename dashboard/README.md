@@ -1,4 +1,37 @@
-# dashboard/: ContextGiver scripted demo
+# dashboard/: ContextGiver demo
+
+**Default screen (since PR 8): Meet-style pitch demo** (`src/MeetApp.tsx`, script in `src/meetScript.ts`).
+The first scripted demo is still at `http://localhost:5173/?v=1`.
+
+## Meet-style demo
+
+- One camera, two tiles: the picture is mirrored and each face is found with MediaPipe face detection (runs locally, no upload),
+  so the person standing on the left goes to the left tile (Miłosz) and the one on the right to the right tile (Sifiso).
+  If no faces are found, each tile shows its half of the picture.
+- Part 1: ContextGiver off, only live captions. When Sifiso says "Let's turn our agents on", the agents and the exchange panel appear.
+- Part 2a: context messages (white window on the listener's tile). Part 2b starts automatically at "It takes 10 minutes…":
+  voice translation in the speaker's own voice; Miłosz's Polish line is recognised with Polish speech recognition.
+- Keys: Space/→/Enter/PageDown next · ←/PageUp back · T ContextGiver off/text/voice · M mic · C camera · R reset · D debug.
+- URL options: `?debug`, `?nocam`, `?ms=900` (agent "processing" time before delivery), `?lang=en-ZA`.
+
+### Cloned voices (Part 2b)
+
+Only with both speakers' consent. Put the samples in `dashboard/voice-samples/milosz.m4a` and `victor.m4a` (gitignored), then in PowerShell:
+
+```powershell
+cd dashboard
+npm install
+npm run voices
+git add src/voice-lines.json public/audio2
+git commit -m "Add cloned Part 2b voice clips"
+git push
+```
+
+Until then the stock voices from `src/voice-lines.json` are used (clips are made on first run of `npm run dev` if the key is set).
+
+---
+
+# First scripted demo (`?v=1`)
 
 Call screen for the live pitch. Two people speak the scripted lines live; the app recognises each line,
 instantly plays the pre-generated ContextGiver line (in the speaker's voice) to the other person and shows the "Context" note.
