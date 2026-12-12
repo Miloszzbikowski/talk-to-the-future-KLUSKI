@@ -241,6 +241,12 @@ h2{font-size:56px;line-height:1.08;letter-spacing:-.02em;font-weight:800;margin:
 #ui{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:12px;color:var(--lav2);font-size:14px;opacity:.55;transition:opacity .3s}
 #ui:hover{opacity:1}
 :fullscreen #ui{display:none}
+body.present #ui,body.present #rotate,body.present #progress{display:none}
+body.present #page{padding:0;min-height:100vh}
+body.present{background:#000}
+#exitp{display:none;position:fixed;top:10px;right:12px;z-index:9;background:rgba(30,35,64,.7);color:#EEF0FA;border:1px solid #33395E;border-radius:8px;padding:5px 10px;font:13px Inter,system-ui,sans-serif;cursor:pointer;opacity:.35}
+#exitp:hover{opacity:1}
+body.present #exitp{display:block}
 #rotate{display:none;color:var(--lav2);font-size:14px}
 @media (orientation:portrait) and (max-width:700px){#rotate{display:block}}
 #ui button{background:#1E2340;color:#EEF0FA;border:1px solid #33395E;border-radius:8px;padding:6px 12px;cursor:pointer;font:inherit}
@@ -415,6 +421,7 @@ h2{font-size:56px;line-height:1.08;letter-spacing:-.02em;font-weight:800;margin:
 <div id="rotate">Turn your phone sideways for a bigger view</div>
 </div>
 <div id="notes"></div>
+<button id="exitp" onclick="present(false)">Exit (Esc)</button>
 
 <script>
 // Paste a YouTube embed or Loom embed link here to show the demo video on slide 8.
@@ -428,7 +435,7 @@ slides.forEach((s,i)=>{s.querySelectorAll('.pg').forEach(p=>p.textContent=String
 const vp=document.getElementById('viewport');
 function fit(){
   const w=document.documentElement.clientWidth||innerWidth, h=innerHeight;
-  const fs=!!document.fullscreenElement;
+  const fs=!!(document.fullscreenElement||document.webkitFullscreenElement)||document.body.classList.contains('present');
   const reserve=fs?0:60;               // room for the controls under the slide
   let s=(w-(fs?0:16))/1600;            // fit the width first
   if(h>320) s=Math.min(s,(h-reserve-(fs?0:20))/900);  // then the height, when the viewer reports a real one
@@ -475,13 +482,26 @@ function go(i){
 document.getElementById('prev').onclick=()=>go(cur-1);
 document.getElementById('next').onclick=()=>go(cur+1);
 document.getElementById('nbtn').onclick=()=>notes.classList.toggle('on');
-document.getElementById('fbtn').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
+// Fullscreen: real fullscreen where the browser allows it, otherwise a presentation mode that fills the window.
+function present(on){document.body.classList.toggle('present',on);fit()}
+function toggleFS(){
+  const el=document.documentElement, inFS=document.fullscreenElement||document.webkitFullscreenElement;
+  if(inFS){(document.exitFullscreen||document.webkitExitFullscreen).call(document);return}
+  if(document.body.classList.contains('present')){present(false);return}
+  const req=el.requestFullscreen||el.webkitRequestFullscreen;
+  if(req&&(document.fullscreenEnabled||document.webkitFullscreenEnabled)){
+    try{const r=req.call(el);if(r&&r.catch)r.catch(()=>present(true))}catch(e){present(true)}
+  }else present(true);
+}
+document.getElementById('fbtn').onclick=toggleFS;
+document.addEventListener('webkitfullscreenchange',fit);
 addEventListener('keydown',e=>{
   if(['ArrowRight','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();go(cur+1)}
   else if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){e.preventDefault();go(cur-1)}
   else if(e.key==='Home')go(0); else if(e.key==='End')go(slides.length-1);
   else if(e.key.toLowerCase()==='n')notes.classList.toggle('on');
-  else if(e.key.toLowerCase()==='f')document.getElementById('fbtn').click();
+  else if(e.key.toLowerCase()==='f')toggleFS();
+  else if(e.key==='Escape'&&document.body.classList.contains('present'))present(false);
 });
 deck.addEventListener('click',e=>{if(e.target.closest('iframe'))return;const r=vp.getBoundingClientRect();go(e.clientX<r.left+r.width/3?cur-1:cur+1)});
 let tx=null;addEventListener('touchstart',e=>tx=e.touches[0].clientX);addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx;if(Math.abs(dx)>50)go(cur+(dx<0?1:-1));tx=null});
