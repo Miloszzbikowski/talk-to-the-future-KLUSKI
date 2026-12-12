@@ -6,6 +6,11 @@ import { useSplitCamera } from './camera'
 import { Icon } from './icons'
 
 const params = new URLSearchParams(location.search)
+// Product name shown on screen (the pitch deck embeds the demo with ?brand=Common%20Ground).
+const BRAND = params.get('brand') ?? 'ContextGiver'
+// Embedded as a slide in the pitch deck (/pitch/): keys that leave the demo go to the deck.
+const EMBEDDED = window.parent !== window
+const toDeck = (dir: 'next' | 'prev') => window.parent.postMessage({ cg: 'nav', dir }, location.origin)
 const LANG = params.get('lang') ?? 'en-US'
 const PACKET_MS = Number(params.get('ms') ?? 420) // time between agent-to-agent messages
 const LEFT: PersonId = 'milosz'
@@ -284,12 +289,19 @@ export default function MeetApp() {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (!joined) { if (['Space', 'Enter', 'ArrowRight', 'PageDown'].includes(e.code)) { e.preventDefault(); join() } return }
-      if (['Space', 'ArrowRight', 'PageDown', 'Enter'].includes(e.code)) {
+      const isNext = ['Space', 'ArrowRight', 'PageDown', 'Enter'].includes(e.code)
+      const isBack = ['ArrowLeft', 'PageUp'].includes(e.code)
+      if (EMBEDDED && (isNext || isBack)) {
+        // Shift+arrow always changes slide; plain next/back leaves the demo at its ends.
+        const leave = e.shiftKey || (isNext && joined && state === 'done') || (isBack && (!joined || (step === 0 && state === 'listening')))
+        if (leave) { e.preventDefault(); toDeck(isNext ? 'next' : 'prev'); return }
+      }
+      if (!joined) { if (isNext) { e.preventDefault(); join() } return }
+      if (isNext) {
         e.preventDefault()
         if (state === 'listening') fire()
         else if (state !== 'done') goTo(step + 1, { keepScreen: true })
-      } else if (['ArrowLeft', 'PageUp'].includes(e.code)) goTo(Math.max(0, step - (state === 'listening' ? 1 : 0)))
+      } else if (isBack) goTo(Math.max(0, step - (state === 'listening' ? 1 : 0)))
       else if (e.key === 'r' || e.key === 'R') reset()
       else if (e.key === 'a' || e.key === 'A') setShowArch((v) => !v)
       else if (e.key === 'f' || e.key === 'F') cam.recenter()
@@ -315,7 +327,7 @@ export default function MeetApp() {
         <div className="ml-auto">
           {on && (
             <span className="rounded-full bg-gradient-to-r from-emerald-400/20 to-sky-400/20 px-3 py-1 text-xs text-emerald-200 ring-1 ring-emerald-400/30">
-              ContextGiver on · {mode === 'text' ? 'context messages' : 'voice, first person'} · AI-assisted, voices AI-generated
+              {BRAND} on · {mode === 'text' ? 'context messages' : 'voice, first person'} · AI-assisted, voices AI-generated
             </span>
           )}
         </div>
@@ -350,7 +362,7 @@ export default function MeetApp() {
           <div>expect: {s.said}</div>
           <div>heard: {heard || '…'}</div>
           {micError && <div className="text-rose-400">{micError}</div>}
-          <div className="text-slate-500">Space/→ next · ← back · T ContextGiver mode · F re-centre camera · A architecture · M mic · C camera · R reset · D debug</div>
+          <div className="text-slate-500">Space/→ next · ← back · T {BRAND} mode · F re-centre camera · A architecture · M mic · C camera · R reset · D debug</div>
         </div>
       )}
       {joined && !debug && (
@@ -418,7 +430,7 @@ function Tile(props: {
       {props.agentsOn && props.delivered && (
         props.delivered.kind === 'text' ? (
           <div key={props.delivered.key} className="absolute bottom-24 left-4 right-4 animate-[slideup_.45s_cubic-bezier(.2,.9,.3,1.15)] rounded-xl bg-white p-4 text-slate-900 shadow-2xl">
-            <div className="text-xs font-semibold text-emerald-700">ContextGiver → {p.name}</div>
+            <div className="text-xs font-semibold text-emerald-700">{BRAND} → {p.name}</div>
             <div className="mt-1 text-xl font-medium leading-snug">{props.delivered.text}</div>
           </div>
         ) : (
@@ -510,7 +522,7 @@ function Architecture({ onClose }: { onClose: () => void }) {
   return (
     <div onClick={onClose} className="absolute inset-0 z-20 flex animate-[fadein_.3s_ease] items-center justify-center bg-black/80 p-8 backdrop-blur">
       <div className="w-full max-w-6xl text-sm text-slate-200">
-        <h2 className="mb-6 text-center text-2xl font-semibold text-white">How ContextGiver agents work</h2>
+        <h2 className="mb-6 text-center text-2xl font-semibold text-white">How {BRAND} agents work</h2>
         <div className="grid grid-cols-[1fr_1.4fr_1fr] items-stretch gap-4">
           {(['milosz', 'sifiso'] as PersonId[]).map((id, col) => (
             <div key={id} className={`${box} ${col === 1 ? 'order-3' : 'order-1'}`}>
@@ -552,12 +564,12 @@ function ControlBar({ mode, micOn, camOn, onToggle, onMode, onMic, onCam }: {
         <Icon name={camOn ? 'cam' : 'camOff'} />
       </button>
       <button className={`${round} bg-[#3c4043]`} title="Live captions"><Icon name="cc" /></button>
-      <button onClick={onToggle} title="ContextGiver (T)"
+      <button onClick={onToggle} title={`${BRAND} (T)`}
         className={`relative flex h-14 items-center gap-3 overflow-hidden rounded-full pl-4 pr-6 text-[15px] font-medium transition-all duration-300 active:scale-95 ${on ? 'bg-[#8ab4f8] text-[#062e6f] shadow-[0_0_24px_rgba(138,180,248,.45)]' : 'bg-[#3c4043] text-white hover:brightness-125'}`}>
         <span className={`flex h-8 w-8 items-center justify-center rounded-full transition-all duration-300 ${on ? 'rotate-[360deg] bg-[#062e6f] text-[#8ab4f8]' : 'bg-white/10'}`}>
           <Icon name="sparkle" className="h-5 w-5" />
         </span>
-        ContextGiver
+        {BRAND}
       </button>
       <div className={`flex items-center gap-1 overflow-hidden rounded-full bg-[#3c4043] transition-all duration-300 ${on ? 'max-w-md p-1 opacity-100' : 'max-w-0 p-0 opacity-0'}`}>
         {(['text', 'voice'] as Mode[]).map((m) => (

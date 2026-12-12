@@ -11,6 +11,11 @@ import { readApiKey, generateClip, clipPath } from './scripts/tts.mjs'
 const ttsEndpoint = {
   name: 'contextgiver-tts',
   configureServer(server: any) {
+    // Pitch deck with the live demo as slide 6: http://localhost:5173/pitch
+    server.middlewares.use((req: any, _res: any, next: any) => {
+      if (req.url === '/pitch' || req.url === '/pitch/' || req.url?.startsWith('/pitch#') || req.url?.startsWith('/pitch/?')) req.url = '/pitch/index.html'
+      next()
+    })
     server.middlewares.use('/api/tts', async (req: any, res: any) => {
       const index = Number(String(req.url).replace(/^\//, '')) - 1
       try {
