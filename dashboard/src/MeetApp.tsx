@@ -353,6 +353,13 @@ export default function MeetApp() {
   )
 }
 
+// "Culture: …", "Personal: …", "Wants: …" get a bold label.
+function Line({ text }: { text: string }) {
+  const m = text.match(/^(Culture|Personal|Wants):\s*(.*)$/)
+  if (!m) return <>{text}</>
+  return <><b className="font-semibold text-white">{m[1]}:</b> {m[2]}</>
+}
+
 function Tile(props: {
   id: PersonId
   canvas: React.RefObject<HTMLCanvasElement | null>
@@ -390,7 +397,7 @@ function Tile(props: {
           <ul className="mt-2 space-y-1 text-slate-200">
             {props.thinking.lines.length === 0 && <li className="text-slate-500">Listening · knows {p.name}'s context</li>}
             {props.thinking.lines.slice(0, props.thinking.shown).map((l, k) => (
-              <li key={k} className="animate-[fadein_.25s_ease]"><span className="text-emerald-300">✓</span> {l}</li>
+              <li key={k} className="animate-[fadein_.25s_ease]"><span className="text-emerald-300">✓</span> <Line text={l} /></li>
             ))}
           </ul>
         </div>
@@ -498,7 +505,7 @@ function Architecture({ onClose }: { onClose: () => void }) {
             <div key={id} className={`${box} ${col === 1 ? 'order-3' : 'order-1'}`}>
               <div className={`font-semibold ${id === 'milosz' ? 'text-sky-300' : 'text-amber-300'}`}>{PEOPLE[id].agentName}</div>
               <div className="mt-1 text-xs text-slate-400">Owner context (set by {PEOPLE[id].name}, learns from use)</div>
-              <ul className="mt-3 space-y-1 text-xs">{OWNER_CONTEXT[id].map((l) => <li key={l}>• {l}</li>)}</ul>
+              <ul className="mt-3 space-y-1 text-xs">{OWNER_CONTEXT[id].map((l) => <li key={l}>• <Line text={l} /></li>)}</ul>
               <div className="mt-3 rounded-lg bg-white/5 p-2 text-xs text-slate-400">Shares only what the owner allows. Hears the owner live (speech to text), speaks to the owner in the form they need.</div>
             </div>
           ))}
