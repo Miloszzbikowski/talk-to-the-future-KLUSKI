@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { STEPS, PEOPLE, HANDSHAKE, OWNER_CONTEXT, type Mode, type PersonId, type Packet, type PacketType } from './meetScript'
 import voiceLines from './voice-lines.json'
-import { shouldFire } from './matcher'
+import { shouldFire, match } from './matcher'
 import { useSplitCamera } from './camera'
 
 const params = new URLSearchParams(location.search)
@@ -155,6 +155,28 @@ export default function MeetApp() {
       else later(400, () => goTo(i + 1, { keepScreen: true }))
     })
   }, [goTo, playVoice, stopListening])
+  const skipTo = useCallback((j: number) => {
+    let m: Mode = modeRef.current
+    for (let k = stepRef.current; k < j; k++) {
+      if (STEPS[k].modeOnStart) m = STEPS[k].modeOnStart!
+      if (STEPS[k].modeAfter) m = STEPS[k].modeAfter!
+    }
+    if (STEPS[j].modeOnStart) m = STEPS[j].modeOnStart!
+    modeRef.current = m
+    setMode(m)
+    stepRef.current = j
+    setStep(j)
+  }, [])
+  const skipToRef = useRef(skipTo)
+  skipToRef.current = skipTo
+  // Turning ContextGiver on by hand during Part 1 jumps to Part 2a.
+  const turnOn = useCallback((m: Mode) => {
+    setMode(m)
+    if (m !== 'off' && STEPS[stepRef.current].part === '1') {
+      const first = STEPS.findIndex((x) => x.part !== '1')
+      goTo(first)
+    }
+  }, [goTo])
   const fireRef = useRef(fire)
   fireRef.current = fire
 
@@ -171,9 +193,22 @@ export default function MeetApp() {
       text = text.trim()
       setHeard(text)
       if (!wantListening.current || firedRef.current) return
-      const s = STEPS[stepRef.current]
-      setCaptions((c) => ({ ...c, [s.speaker]: text }))
-      if (shouldFire(text, s.match ?? s.said, lastFinal)) fireRef.current()
+      // Look at the expected line and the next two (same language): whoever's line it matches best is the speaker.
+      const i = stepRef.current
+      const lang = STEPS[i].lang ?? LANG
+      const cands: number[] = []
+      for (let j = i; j < Math.min(STEPS.length, i + 3); j++) if ((STEPS[j].lang ?? LANG) === lang) cands.push(j)
+      let best = i
+      let bestScore = -1
+      for (const j of cands) {
+        const sc = match(text, STEPS[j].match ?? STEPS[j].said).score - (j - i) * 0.05
+        if (sc > bestScore) { bestScore = sc; best = j }
+      }
+      setCaptions((c) => ({ ...c, [STEPS[best].speaker]: text }))
+      const firing = cands.find((j) => shouldFire(text, STEPS[j].match ?? STEPS[j].said, lastFinal))
+      if (firing === undefined) return
+      if (firing !== i) skipToRef.current(firing)
+      fireRef.current()
     }
     let disposed = false
     const alive = () => !disposed && recRef.current === rec && wantListening.current
@@ -238,12 +273,12 @@ export default function MeetApp() {
       else if (e.key === 'a' || e.key === 'A') setShowArch((v) => !v)
       else if (e.key === 'd' || e.key === 'D') setDebug((d) => !d)
       else if (e.key === 'c' || e.key === 'C') setCamOn((c) => !c)
-      else if (e.key === 't' || e.key === 'T') setMode((m) => (m === 'off' ? 'text' : m === 'text' ? 'voice' : 'off'))
+      else if (e.key === 't' || e.key === 'T') turnOn(mode === 'off' ? 'text' : mode === 'text' ? 'voice' : 'off')
       else if (e.key === 'm' || e.key === 'M') setMicOn((on) => { if (on) stopListening(); else startListening(STEPS[step].lang ?? LANG); return !on })
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [joined, join, state, step, fire, goTo, reset, startListening, stopListening])
+  }, [joined, join, state, step, mode, fire, goTo, reset, startListening, stopListening, turnOn])
 
   const on = mode !== 'off'
   const s = STEPS[step]
@@ -275,8 +310,8 @@ export default function MeetApp() {
       </div>
 
       <ControlBar mode={mode} micOn={micOn} camOn={camOn}
-        onToggle={() => setMode((m) => (m === 'off' ? 'text' : 'off'))}
-        onMode={setMode} onMic={() => setMicOn((v) => !v)} onCam={() => setCamOn((v) => !v)} />
+        onToggle={() => turnOn(mode === 'off' ? 'text' : 'off')}
+        onMode={turnOn} onMic={() => setMicOn((v) => !v)} onCam={() => setCamOn((v) => !v)} />
 
       {!joined && (
         <div className="absolute inset-0 z-30 flex flex-col items-center justify-center gap-6 bg-[#202124]/95">
@@ -294,6 +329,12 @@ export default function MeetApp() {
           <div>heard: {heard || '…'}</div>
           {micError && <div className="text-rose-400">{micError}</div>}
           <div className="text-slate-500">Space/→ next · ← back · T ContextGiver mode · A architecture · M mic · C camera · R reset · D debug</div>
+        </div>
+      )}
+      {joined && !debug && (
+        <div className="absolute bottom-6 left-6 flex max-w-sm items-center gap-2 truncate text-xs text-slate-500">
+          <span className={`h-2 w-2 shrink-0 rounded-full ${state === 'listening' && micOn ? 'animate-pulse bg-rose-500' : 'bg-slate-600'}`} />
+          <span className="truncate">{heard || (state === 'listening' ? 'listening…' : '')}</span>
         </div>
       )}
       {!debug && micError && <div className="absolute bottom-24 left-4 rounded bg-rose-900/80 px-3 py-2 text-xs">{micError}</div>}

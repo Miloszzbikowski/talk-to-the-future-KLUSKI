@@ -64,7 +64,7 @@ export function match(heardText: string, expected: string): MatchResult {
 // Fire as early as possible but not before the speaker has (almost) finished.
 export function shouldFire(heardText: string, expected: string, isFinal: boolean): boolean {
   const { score, lastHit } = match(heardText, expected)
-  if (score >= 0.6 && lastHit) return true
-  if (isFinal && score >= 0.4) return true
+  if (score >= 0.5 && lastHit) return true
+  if (isFinal && score >= 0.35) return true
   return false
 }
