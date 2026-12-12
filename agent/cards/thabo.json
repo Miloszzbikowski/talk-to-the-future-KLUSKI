@@ -1,0 +1,9 @@
+{
+  "id": "thabo",
+  "display_name": "Thabo",
+  "country": "South Africa",
+  "department": "sales",
+  "expertise": "Sales manager. Knows clients, pricing and relationships. Not technical: does not know IT jargon such as API, OAuth, rate limit, middleware or sprint.",
+  "communication_style": "relationship-first, warm, indirect; softens requests ('maybe', 'at some point', 'no pressure'); uses South African English ('just now' = later, 'eish' = mild dismay)",
+  "notes": "Prefers plain business language and the impact on the client."
+}
