@@ -46,25 +46,44 @@ function lev(a: string, b: string): number {
 function similar(heard: string, want: string): boolean {
   if (heard === want) return true
   if (/\d/.test(want)) return heard.replace(/\D/g, '') === want.replace(/\D/g, '') && heard.length > 0
-  if (want.length >= 5 && heard.length >= 4 && (heard.startsWith(want.slice(0, 4)) || lev(heard, want) <= 1)) return true
+  if (want.length >= 5 && heard.length >= 4 && (heard.startsWith(want.slice(0, 4)) || lev(heard, want) <= (want.length >= 7 ? 2 : 1))) return true
+  if (want.length >= 3 && want.length < 5 && heard.length >= 3 && lev(heard, want) <= 1 && heard[0] === want[0]) return true
   return false
 }
 
-export interface MatchResult { score: number; lastHit: boolean }
+// Character-bigram similarity of the whole sentence: robust when single words are misheard.
+function bigrams(text: string): Map<string, number> {
+  const t = ' ' + tokens(text).join(' ') + ' '
+  const m = new Map<string, number>()
+  for (let i = 0; i < t.length - 1; i++) { const g = t.slice(i, i + 2); m.set(g, (m.get(g) ?? 0) + 1) }
+  return m
+}
+function dice(a: string, b: string): number {
+  const A = bigrams(a), B = bigrams(b)
+  let inter = 0, na = 0, nb = 0
+  A.forEach((v, k) => { na += v; inter += Math.min(v, B.get(k) ?? 0) })
+  B.forEach((v) => { nb += v })
+  return na + nb === 0 ? 0 : (2 * inter) / (na + nb)
+}
 
-export function match(heardText: string, expected: string): MatchResult {
+export interface MatchResult { score: number; lastHit: boolean; sim: number; lenRatio: number }
+
+export function match(heardText: string, expected: string, sentence = expected): MatchResult {
   const want = keyTokens(expected)
   const heard = tokens(heardText)
-  if (want.length === 0) return { score: 0, lastHit: false }
+  const sim = dice(heardText, sentence)
+  const lenRatio = tokens(heardText).join(' ').length / Math.max(1, tokens(sentence).join(' ').length)
+  if (want.length === 0) return { score: sim, lastHit: false, sim, lenRatio }
   const hit = want.map((w) => heard.some((h) => similar(h, w)))
-  const score = hit.filter(Boolean).length / want.length
-  return { score, lastHit: hit[hit.length - 1] }
+  const tokenScore = hit.filter(Boolean).length / want.length
+  return { score: Math.max(tokenScore, sim), lastHit: hit[hit.length - 1], sim, lenRatio }
 }
 
 // Fire as early as possible but not before the speaker has (almost) finished.
-export function shouldFire(heardText: string, expected: string, isFinal: boolean): boolean {
-  const { score, lastHit } = match(heardText, expected)
+export function shouldFire(heardText: string, expected: string, isFinal: boolean, sentence = expected): boolean {
+  const { score, lastHit, sim, lenRatio } = match(heardText, expected, sentence)
   if (score >= 0.5 && lastHit) return true
-  if (isFinal && score >= 0.35) return true
+  if (sim >= 0.55 && lenRatio >= 0.75) return true
+  if (isFinal && (score >= 0.35 || sim >= 0.4)) return true
   return false
 }
