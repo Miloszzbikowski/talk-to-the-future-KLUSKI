@@ -1,0 +1,90 @@
+{
+  "title": "ContextGiver",
+  "setting": "Incident call: production system down. IT (Kraków) and customer service (Johannesburg).",
+  "personas": {
+    "sifiso": {
+      "id": "sifiso",
+      "display_name": "Sifiso",
+      "city": "Johannesburg, South Africa",
+      "department": "Customer service",
+      "voice_id": "xvDjI8KMgjF1nCoPoNKX",
+      "voice_name": "Travis (South African English)",
+      "color": "amber",
+      "levels": [
+        { "level": "Culture", "source": "South Africa", "shows": "Warm, relationship first. Local expressions: \"shame\" (sympathy), \"eish\" (frustration), \"just now\" (later), \"lekker\" (great)." },
+        { "level": "Expertise", "source": "Customer service", "shows": "Not technical. Thinks in customers and outcomes, not servers." },
+        { "level": "Personal", "source": "Personality", "shows": "Casual, enthusiastic, expressive. Praises openly." }
+      ],
+      "profile": "English · non-technical · \"Friendly and simple, please. No jargon.\""
+    },
+    "milosz": {
+      "id": "milosz",
+      "display_name": "Milosz",
+      "city": "Kraków, Poland",
+      "department": "IT",
+      "voice_id": "lh3DpiIvYKliryahXrpY",
+      "voice_name": "Amir (Polish accent)",
+      "color": "sky",
+      "levels": [
+        { "level": "Culture", "source": "Poland", "shows": "Direct and to the point, little small talk." },
+        { "level": "Expertise", "source": "IT department", "shows": "Very technical. Thinks in causes, logs and fixes (\"memory leak\", \"rollback\")." },
+        { "level": "Personal", "source": "Autism (shared with consent)", "shows": "Literal and explicit. Needs exact times and facts, no idioms. Short replies." }
+      ],
+      "profile": "English · technical · \"Literal and explicit, please. Exact times, no idioms, one topic at a time.\" · \"You may tell others that I'm autistic, if it helps them understand me.\""
+    }
+  },
+  "turns": [
+    {
+      "speaker": "sifiso", "listener": "milosz",
+      "said": "Hi Milosz! Shame, man, the system crashed again?",
+      "adapted": "Hi Milosz. Sifiso is sorry that the system crashed again. This is not blame.",
+      "context": "In South Africa, \"shame\" expresses sympathy. \"Man\" is friendly."
+    },
+    {
+      "speaker": "milosz", "listener": "sifiso",
+      "said": "Yes. It crashed at 9:40.",
+      "adapted": "Yes, it crashed at 9:40 this morning.",
+      "context": "A short answer here is factual, not cold."
+    },
+    {
+      "speaker": "sifiso", "listener": "milosz",
+      "said": "Eish. Don't stress, I'll phone the server people just now.",
+      "adapted": "Sifiso will call the server provider later. Not right now. No exact time was given.",
+      "context": "\"Eish\" means frustration. \"Just now\" means \"later\" in South Africa."
+    },
+    {
+      "speaker": "milosz", "listener": "sifiso",
+      "said": "When exactly will you call them?",
+      "adapted": "Milosz would like to know the exact time of your call, to plan around it.",
+      "context": "A direct question means a need for clarity, not impatience."
+    },
+    {
+      "speaker": "sifiso", "listener": "milosz",
+      "said": "Okay, okay, by 11.",
+      "adapted": "Sifiso will call the provider by 11:00 today.",
+      "context": "Casual agreement, turned into an exact time."
+    },
+    {
+      "speaker": "milosz", "listener": "sifiso",
+      "said": "Good. The cause is a memory leak. We need a rollback before 14:00.",
+      "adapted": "Milosz found the problem. The system needs to go back to the old version before 2 pm. Milosz needs your approval.",
+      "context": "Technical terms in plain words. A decision is needed."
+    },
+    {
+      "speaker": "sifiso", "listener": "milosz",
+      "said": "Lekker, go for it! You're a star.",
+      "adapted": "Sifiso approves the rollback and is happy with your work.",
+      "context": "\"Lekker\" means \"great\". \"You're a star\" is praise."
+    },
+    {
+      "speaker": "milosz", "listener": "sifiso",
+      "said": "Starting the rollback now.",
+      "adapted": "Milosz is starting the fix right now. Milosz is autistic and prefers short, factual replies, so this is not a lack of enthusiasm. Your praise was well received.",
+      "context": "Technical term replaced. Shared with Milosz's consent, to explain the reply style."
+    }
+  ],
+  "receipt": [
+    { "who": "sifiso", "what": "Call the server provider", "by_when": "11:00 today" },
+    { "who": "milosz", "what": "Roll the system back to the previous version (approved by Sifiso)", "by_when": "before 14:00 today, started now" }
+  ]
+}
