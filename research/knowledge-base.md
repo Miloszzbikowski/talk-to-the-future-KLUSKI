@@ -1,4 +1,4 @@
-# Build the voice agent WorldDirect can sell
+# Knowledge base: Talk to the Future hackathon
 
 *Knowledge base for the START Innsbruck "Talk to the Future" hackathon, 12 December 2026. Compiled 11 December 2026 from research notes gathered 8 to 11 December 2026. Intended path in the repo: `research/knowledge-base.md`.*
 
