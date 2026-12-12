@@ -459,7 +459,7 @@ body.present #exitp{display:block}
     <video id="demoVid" src="demo-video.mp4" preload="auto" playsinline controls></video>
     <button class="vplay" id="vplay" type="button">▶&nbsp; Play the demo</button>
     <button class="vsound" id="vsound" type="button">🔊&nbsp; Tap for sound</button>
-    <div class="verr" id="verr">The video can't play inside the slide here.<br><button class="vopen" id="vopen" type="button">Open the video</button></div>
+    <div class="verr" id="verr">The video can't play inside the slide here.<br><small>Keep demo-video.mp4 in the same folder as this file, or play it on its own.</small><button class="vopen" id="vopen" type="button">Open the video</button></div>
   </div>
   <div class="foot"><span>Talk to the Future · WorldDirect challenge</span><span class="pg"></span></div>
 </section>
@@ -551,8 +551,11 @@ function playDemo(){
 }
 document.getElementById('vplay').onclick=()=>{document.getElementById('vplay').classList.remove('on');const v=document.getElementById('demoVid');v.muted=false;v.play()};
 document.getElementById('vsound').onclick=()=>{const v=document.getElementById('demoVid');v.muted=false;v.play();document.getElementById('vsound').classList.remove('on')};
-document.getElementById('demoVid').addEventListener('error',()=>document.getElementById('verr').classList.add('on'));
-document.getElementById('vopen').onclick=()=>window.open(document.getElementById('demoVid').currentSrc||document.getElementById('demoVid').src,'_blank');
+// If the built-in video fails (Safari can refuse it for local files), try the video file next to the deck before showing the message.
+document.getElementById('demoVid').addEventListener('error',()=>{const v=document.getElementById('demoVid');
+  if(!v.dataset.fallback&&!/demo-video\.mp4$/.test(v.currentSrc||v.src)){v.dataset.fallback='1';v.src='demo-video.mp4';v.load();playDemo();return}
+  document.getElementById('verr').classList.add('on')});
+document.getElementById('vopen').onclick=()=>window.open('demo-video.mp4','_blank');
 document.getElementById('demoVid').addEventListener('volumechange',e=>{if(!e.target.muted)document.getElementById('vsound').classList.remove('on')});
 
 function go(i){

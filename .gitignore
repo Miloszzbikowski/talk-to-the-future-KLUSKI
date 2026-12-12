@@ -158,3 +158,4 @@ vite.config.ts.timestamp-*
 
 # Single-file deck with the video built in (rebuilt locally; the deck plus pitch/demo-video.mp4 is the source)
 pitch/common-ground-slides-with-video.html
+pitch/Common Ground pitch.zip
