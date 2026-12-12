@@ -14,10 +14,11 @@
   --ease:cubic-bezier(.2,.7,.2,1);
 }
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;background:var(--night);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;overflow:hidden}
+html,body{margin:0;min-height:100%;background:var(--night);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;overflow-x:hidden}
 /* ---------- stage: fixed 1600x900 canvas scaled to fit ---------- */
-#viewport{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
-#deck{position:relative;width:1600px;height:900px;transform-origin:center center;border-radius:18px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.55)}
+#viewport{position:relative;margin:0 auto;overflow:hidden;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+#page{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:8px 0 12px}
+#deck{position:absolute;left:0;top:0;width:1600px;height:900px;transform-origin:0 0;overflow:hidden}
 .slide{position:absolute;inset:0;padding:64px 96px 56px;opacity:0;visibility:hidden;transform:scale(1.015);transition:opacity .6s var(--ease),transform .8s var(--ease),visibility 0s .6s;display:flex;flex-direction:column}
 .slide.active{opacity:1;visibility:visible;transform:none;transition:opacity .6s var(--ease),transform .8s var(--ease)}
 .dark{background:radial-gradient(1200px 700px at 80% 10%,#262B52 0%,var(--ink) 55%,var(--ink2) 100%);color:#fff}
@@ -212,8 +213,11 @@ h2{font-size:56px;line-height:1.08;letter-spacing:-.02em;font-weight:800;margin:
 .active .sign .venn2 i{transform:none}
 /* ---------- chrome ---------- */
 #progress{position:fixed;left:0;top:0;height:3px;background:linear-gradient(90deg,var(--coral),var(--peri));transition:width .5s var(--ease);z-index:5}
-#ui{position:fixed;left:0;right:0;bottom:14px;display:flex;justify-content:center;align-items:center;gap:16px;color:var(--lav2);font-size:14px;z-index:5;opacity:.25;transition:opacity .3s}
+#ui{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:12px;color:var(--lav2);font-size:14px;opacity:.55;transition:opacity .3s}
 #ui:hover{opacity:1}
+:fullscreen #ui{display:none}
+#rotate{display:none;color:var(--lav2);font-size:14px}
+@media (orientation:portrait) and (max-width:700px){#rotate{display:block}}
 #ui button{background:#1E2340;color:#EEF0FA;border:1px solid #33395E;border-radius:8px;padding:6px 12px;cursor:pointer;font:inherit}
 #dots{display:flex;gap:6px}#dots i{width:7px;height:7px;border-radius:4px;background:#3A4170;cursor:pointer;transition:all .3s}#dots i.on{width:24px;background:var(--peri)}
 #notes{position:fixed;left:50%;bottom:60px;transform:translateX(-50%);width:min(900px,92vw);background:rgba(20,23,43,.96);color:#E6E8F6;border:1px solid var(--line);border-radius:12px;padding:16px 20px;font-size:16px;line-height:1.5;display:none;z-index:6}
@@ -223,7 +227,7 @@ h2{font-size:56px;line-height:1.08;letter-spacing:-.02em;font-weight:800;margin:
 </head>
 <body>
 <div id="progress"></div>
-<div id="viewport"><div id="deck">
+<div id="page"><div id="viewport"><div id="deck">
 
 <!-- 1 -->
 <section class="slide dark" data-title="Introduction" data-notes="Open with the purpose: nobody should be misunderstood. Our mission is to close the gap between what is said and what is meant, across cultures, expertise and generations.">
@@ -438,6 +442,8 @@ h2{font-size:56px;line-height:1.08;letter-spacing:-.02em;font-weight:800;margin:
 
 </div></div>
 <div id="ui"><button id="prev" aria-label="Previous slide">←</button><div id="dots"></div><span id="count"></span><button id="next" aria-label="Next slide">→</button><button id="nbtn">Notes (N)</button><button id="fbtn">Fullscreen (F)</button></div>
+<div id="rotate">Turn your phone sideways for a bigger view</div>
+</div>
 <div id="notes"></div>
 
 <script>
@@ -449,8 +455,20 @@ const deck=document.getElementById('deck'), dots=document.getElementById('dots')
 let cur=0, timers=[];
 slides.forEach((s,i)=>{s.querySelectorAll('.pg').forEach(p=>p.textContent=String(i+1).padStart(2,'0')+' / '+String(slides.length).padStart(2,'0'));const d=document.createElement('i');d.title=s.dataset.title;d.onclick=()=>go(i);dots.appendChild(d)});
 
-function fit(){const s=Math.min(innerWidth/1600,(innerHeight-40)/900);deck.style.transform=`scale(${s})`}
-addEventListener('resize',fit);fit();
+const vp=document.getElementById('viewport');
+function fit(){
+  const w=document.documentElement.clientWidth||innerWidth, h=innerHeight;
+  const fs=!!document.fullscreenElement;
+  const reserve=fs?0:60;               // room for the controls under the slide
+  let s=(w-(fs?0:16))/1600;            // fit the width first
+  if(h>320) s=Math.min(s,(h-reserve-(fs?0:20))/900);  // then the height, when the viewer reports a real one
+  s=Math.max(s,0.15);
+  vp.style.width=Math.round(1600*s)+'px'; vp.style.height=Math.round(900*s)+'px';
+  vp.style.borderRadius=fs?'0':'14px';
+  deck.style.transform='scale('+s+')';
+}
+addEventListener('resize',fit);document.addEventListener('fullscreenchange',fit);
+if(window.ResizeObserver)new ResizeObserver(fit).observe(document.documentElement);fit();
 
 function later(fn,ms){timers.push(setTimeout(fn,ms))}
 function countUp(el){const to=parseFloat(el.dataset.to),dec=+el.dataset.dec||0,sep=el.dataset.sep;const t0=performance.now(),dur=1400;
@@ -495,7 +513,7 @@ addEventListener('keydown',e=>{
   else if(e.key.toLowerCase()==='n')notes.classList.toggle('on');
   else if(e.key.toLowerCase()==='f')document.getElementById('fbtn').click();
 });
-deck.addEventListener('click',e=>{if(e.target.closest('iframe'))return;const r=deck.getBoundingClientRect();go(e.clientX<r.left+r.width/3?cur-1:cur+1)});
+deck.addEventListener('click',e=>{if(e.target.closest('iframe'))return;const r=vp.getBoundingClientRect();go(e.clientX<r.left+r.width/3?cur-1:cur+1)});
 let tx=null;addEventListener('touchstart',e=>tx=e.touches[0].clientX);addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx;if(Math.abs(dx)>50)go(cur+(dx<0?1:-1));tx=null});
 go(Math.max(0,(parseInt(location.hash.slice(1))||1)-1));
 </script>
