@@ -10,17 +10,27 @@ Team of 4. All code, comments, commits, docs and UI copy are in English.
 
 ## The event
 - Theme: the future of communication.
-- Challenge partner: WorldDirect. The concrete challenge is revealed at kick-off (see "Challenge" below).
-- Format: one day, about 8 hours of building, then evening pitches to a jury. Winners announced at 21:00.
-- Deliverables: a working prototype plus a short pitch with a live demo.
-- Judging criteria, pitch length and submission format: TODO, fill in after kick-off.
+- Challenge partner: WorldDirect. Full brief: `challenge/worlddirect-challenge.md` (the basis of the hackathon; it wins over anything else in this repo). Partner tools: `challenge/partner-tools.md`.
+- Format: one day, 8 hours of building. **Submission locks at 18:00.** Pitches from 19:00: **3 minutes pitch + 2 minutes jury Q&A.** Winners announced at 21:00.
+- Submission (on the event page, one per team): project name, one-line tagline, description (problem, solution, how we built it), pitch deck link (open to anyone with the link), demo link (video, live app or clickable prototype), whether we used ElevenLabs (answer yes to qualify for the ElevenLabs prize). Optional: GitHub link. Every team member must be in the team on the website.
+- Rules: a technical proof of concept is required, not production-ready. **Only work created during the event counts: prepared ideas are fine, code written beforehand is not.** Partner tools are optional.
+- Judging (0-5 points per criterion, weighted to 0-100):
+  | Criterion | Weight |
+  |---|---|
+  | Creativity & Originality | 30% |
+  | Innovation & Future Vision ("adding an AI feature alone is not a vision of the future") | 25% |
+  | Problem Relevance & Value | 20% |
+  | Technical Proof of Concept | 15% |
+  | Presentation & Wow Factor | 10% |
+- 75% of the score is the idea. Optimise for the jury's key question: "Is this an idea that could make us wonder in 2036 why we were still communicating in such a cumbersome way in 2026?"
 
-## Challenge (fill in at kick-off)
-- Problem statement from WorldDirect: TODO
-- End user (who calls / who uses it): TODO
-- Constraints (their APIs, data, telephony, language): TODO
-- Our one-sentence solution: TODO
-- Demo scenario (the exact 3-minute flow we show the jury): TODO
+## Challenge: Communication 2036
+- Problem statement from WorldDirect: find an everyday communication problem of 2026 (complicated, inefficient, frustrating or unnecessary), imagine how we communicate in 2036, and show a solution for 2036 with a technical proof of concept. Examples they name: typing messages, writing emails, missed calls, meetings just to exchange information, switching between apps and channels, fax.
+- Constraints: none on medium (speech, text, video, gestures, thoughts, something new), who talks (human-human, human-machine, machine-machine) or context (professional, personal).
+- Our 2026 problem: TODO
+- Our 2036 vision and one-sentence solution: TODO
+- Demo scenario (the exact flow we show inside the 3-minute pitch): TODO
+- Note: the stack, data contract and voice-agent rules below were written before the challenge was known, for a B2B voice intake agent. Treat them as one possible option, not the plan, until the team picks an idea.
 
 ## About WorldDirect (context for product decisions)
 - Software and IT infrastructure company, 100% subsidiary of A1 Telekom Austria, HQ in Sistrans near Innsbruck.
@@ -59,6 +69,7 @@ Dashboard -> Supabase select + Realtime subscription -> dashboard UI
 | `n8n/` | Automation | Exported n8n workflow JSON, webhook URLs and payload docs |
 | `dashboard/` | Frontend | React app shown in the demo |
 | `supabase/` | Data | `schema.sql`: table, RLS policy, Realtime, seed rows |
+| `challenge/` | Brief | Official WorldDirect challenge and partner tools, transcribed from the kick-off PDFs |
 | `pitch/` | Business & pitch | Pitch outline, demo script, market numbers with sources, Q&A prep |
 
 Roles and owners: TODO, assigned at kick-off.
@@ -135,7 +146,7 @@ Keep `.env.example` up to date with variable names and empty values:
 - TODO: add other commands as the project grows.
 
 ## Pitch (pitch/)
-Structure, 6-8 slides: problem, who it affects, solution (live demo), how it works, business model (B2B via WorldDirect/A1), market, compliance (EU AI Act, data in the EU), next steps and team.
+3 minutes, so 4-5 slides at most, built around the jury criteria: the 2026 problem (relatable in one sentence), the 2036 vision (the "unbelievable we did it that way" moment), live demo of the proof of concept, why it matters and what it means for WorldDirect, team. Business model and compliance go into Q&A prep, not the main pitch.
 - Every number on a slide needs a source in `pitch/sources.md`.
 - Live demo runs in the browser, not over a real phone line. Keep a backup recording.
 - Copy style: British English, plain sentences, no em-dashes.
