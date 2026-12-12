@@ -48,35 +48,34 @@ Everyone is foreign to someone: by nationality, by department, by generation, by
 - After the conversation, an **understood receipt** confirms what each side actually took away (who agreed to what, by when). In 2026 we had read receipts; in 2036 we have understood receipts.
 - The agent adapts the form, never the content: it does not negotiate or decide for the person.
 
-### Demo scenario (browser call, about 50 seconds, all in English)
-Three-way business call. Personas (rename to fit the team):
-- **Lucía**, Spain, procurement: relationship-first, uses Spanish expressions in English.
-- **Piotr**, Poland, sales engineer: direct, numbers first, uses jargon.
-- **Thabo**, South Africa, logistics partner: South African English.
+### Demo scenario (video-call style, about 60 seconds, all in English)
+Two people on a browser video call. Nobody presses a button to talk: the app listens and detects when someone has finished speaking. The demo shows three gaps in one conversation: national difference (agreeing a deadline), expertise (IT to sales) and neurodiversity (autism). Personas (rename to fit the team):
+- **Thabo**, South Africa, sales manager: relationship-first, South African English, not technical.
+- **Piotr**, Poland, IT integration engineer: direct, technical. His own card says (self-declared): "I am autistic. I take words literally; please make requests, deadlines and whether something is optional explicit."
 
-| Time | What happens | What the panel shows |
+| Time | What happens | What the other person's panel shows |
 |---|---|---|
-| 0-8 s | All three click Connect | Three context cards; agents set the scene: "first price and delivery negotiation" |
-| 8-18 s | Lucía: "Piotr, give us a hand with the price, because our budget is going out of its mother." | Piotr: "She is asking for a discount; your price is above their budget." Literal line in grey. |
-| 18-30 s | Piotr: "With MOQ 500 and 6 weeks lead time EXW, I can do minus 5%." | Lucía: "5% off if you order at least 500 units, ready in 6 weeks, collected at their factory (you organise transport)." |
-| 30-42 s | Thabo: "No stress, I'll sort out the transport just now." | Piotr: "He will arrange it later, not right now. Ask for a time if you need it today." Piotr asks "By when?", Thabo: "Monday". |
-| 42-50 s | Lucía: "OK, we will talk it calmly." | Piotr: "Likely a soft no to 5%; expect a counter-offer." Call ends; understood receipt for all: "5% at MOQ 500 · transport quote from Thabo by Monday · Lucía counter-offers by Friday". |
+| 0-8 s | Both click Connect | Two context cards (Piotr's self-declared note visible to Thabo); agents set the scene: "internal request, client integration" |
+| 8-22 s | Thabo: "The client is keen. Could your team maybe have a look at the integration at some point? No pressure, we'll sort the details just now." | Piotr: "Request: assess the client integration. It is a real request, not optional. No deadline given; 'just now' in South African English means later, not immediately." Piotr's agent asks Thabo: "By when do you need it?" Thabo: "End of the week." Piotr sees: "Deadline: end of this week (Friday)." |
+| 22-38 s | Piotr: "Not possible. Their API has no OAuth and a rate limit of 100 requests a minute. We need middleware. Three sprints." | Thabo: "He cannot finish it this week. The client's system needs an extra connecting layer built first, which takes three development cycles (sprints). His 'not possible' is a direct, honest answer, not rudeness." Literal line in grey. |
+| 38-50 s | Thabo: "Eish, OK. Can you give the client something by Friday?" | Piotr: "Explicit question: can you deliver a smaller first step by Friday? Please answer yes or no, and what it would be." Piotr: "Yes. A written integration plan." |
+| 50-60 s | Call ends | Understood receipt for both: "Piotr: written integration plan by Friday · full integration: three sprints · Thabo: updates the client". |
 
-Pitch hook: "Same language. Three meanings." Optional 10-second opener: one manager says "Let's have it by the end of the week" and three colleagues read three different deadlines.
+Pitch hook: "Same words. Different meanings." Point out that the adaptation works both ways: Piotr does not have to mask, and Thabo does not have to guess.
 
 ### Scope: build vs roadmap
 | Build for the demo (must) | Build if time allows (should) | Roadmap slide only |
 |---|---|---|
-| Context cards for the 3 personas | Understood receipt read out by an ElevenLabs voice | Earbud/wearable hardware |
-| Connect button and context handshake | "View original" toggle per line | Generations, neurodiversity (for example autism), sign language, accessibility |
-| Press-to-talk, speech to text | Calendar follow-up created from the receipt | Email and chat as output formats |
+| Context cards for the 2 personas, including Piotr's self-declared note | Understood receipt read out by an ElevenLabs voice | Earbud/wearable hardware |
+| Connect button and context handshake | "View original" toggle per line | Generations, more disabilities, sign language, more than two people |
+| Video-call screen with automatic end-of-speech detection (no press-to-talk), speech to text | Calendar follow-up created from the receipt | Email and chat as output formats |
 | One LLM step per utterance: adapted line per listener, "not said" note, grey literal line | | Agent answers simple requests by itself (for example sends a PDF) |
-| Adapted line shown as text and spoken in a distinct voice per persona | | Phone calls and real-time streaming |
+| Adapted line shown as text and spoken in a distinct voice per persona | | Phone calls |
 
 ### Guardrails (say them in the pitch)
 - The original words are always visible next to the adapted version.
 - Numbers, dates, prices and commitments are never changed by the agent.
-- Context comes from the person's own profile and history, never from stereotypes or diagnoses. Each person decides what their card shares.
+- Context comes from the person's own profile and history, never from stereotypes. A disability such as autism is only on a card if the person chose to add it, and they decide who sees it.
 - No emotion recognition: the EU AI Act bans inferring employees' emotions at work (Art. 5(1)(f)). A mood or status is only what the person sets themselves.
 - Everyone is told the conversation is AI-assisted (AI Act Art. 50). Data stays in the EU (WorldDirect selling point).
 - Input does not have to be voice: typing works too, so people who do not speak are not excluded.
@@ -90,11 +89,16 @@ Pitch hook: "Same language. Three meanings." Optional 10-second opener: one mana
 - Our difference: they help the writer polish words; we adapt to each reader's own context, both ways, with a handshake between agents and an understood receipt.
 
 ### Open decisions (defaults until the team says otherwise)
-- Main demo: the three-way discount call above.
-- Format: browser, turn-based press-to-talk, text panel plus voice. No phone numbers, no LiveKit.
+Decided by the team on 12 Dec (12:30):
+- Demo: two people; it shows a national difference (agreeing a deadline), an expertise gap (IT to sales) and autism.
+- Format: like a video call, with no press-to-talk. Speech end is detected automatically.
 - Email is not in the demo; roadmap only.
-- Demo shows nationality and department/expertise only.
+
+Still open (defaults apply):
 - Name: "Context Giver" is a placeholder.
+- Roles and owners.
+- Video: real webcam tiles or avatars. Default: local webcam tiles if they work quickly, otherwise avatars. No video is sent between computers; only text and audio results go through Supabase.
+- Speech end detection: default is a simple silence detector in the browser that sends each finished utterance to speech to text. Use real-time streaming only if it works within an hour.
 
 ## Judging criteria
 The best idea for the future of communication wins, not the best software: 75% idea, vision and value; 15% proof of concept; 10% pitch.
@@ -147,7 +151,7 @@ Key question for the jury: is this an idea that could make us wonder in 2036 why
 - Partner tools (all optional): ElevenLabs, n8n, Lovable, fonio.ai, Granola. What each does and what is free: `research/partner-tools.md`.
 
 ## Data flow
-Speaker presses to talk -> ElevenLabs speech to text -> LLM step (speaker card + listener cards) -> Supabase insert into `utterances` -> Realtime -> each listener's browser shows the adapted line and plays it with ElevenLabs text to speech
+Speaker talks; the browser detects the end of the utterance -> ElevenLabs speech to text -> LLM step (speaker card + listener cards) -> Supabase insert into `utterances` -> Realtime -> each listener's browser shows the adapted line and plays it with ElevenLabs text to speech
 End of call -> LLM step builds the understood receipt from all utterances -> shown to everyone
 
 The old ticket flow (caller -> agent -> n8n -> `tickets`) is no longer used. Leave `tickets` in place; do not build on it.
@@ -244,7 +248,7 @@ Keep `.env.example` up to date with variable names and empty values:
 
 ## Pitch (pitch/)
 Hard limit: 3 minutes of pitching, then 2 minutes of questions. The deck link must open for anyone with the link and be in the submission by 18:00.
-Structure, 6-8 slides: problem ("same language, three meanings"), insight (everyone is foreign to someone), solution and live demo, how it works (agents, handshake, understood receipt), why it is not a translator (competitors), business model (B2B via WorldDirect/A1), trust and compliance (guardrails, EU AI Act, data in the EU), roadmap and team.
+Structure, 6-8 slides: problem ("same words, different meanings"), insight (everyone is foreign to someone), solution and live demo, how it works (agents, handshake, understood receipt), why it is not a translator (competitors), business model (B2B via WorldDirect/A1), trust and compliance (guardrails, EU AI Act, data in the EU), roadmap and team.
 - Every number on a slide needs a source in `pitch/sources.md`.
 - Live demo runs in the browser, not over a real phone line. Keep a backup recording.
 - Copy style: British English, plain sentences, no em-dashes.
