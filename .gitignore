@@ -156,6 +156,5 @@ vite.config.ts.timestamp-*
 .nx/workspace-data
 .nx/migrate-runs
 
-# Demo video and the deck with the video built in: not public until the team agrees
-pitch/demo-video.mp4
+# Single-file deck with the video built in (rebuilt locally; the deck plus pitch/demo-video.mp4 is the source)
 pitch/common-ground-slides-with-video.html
