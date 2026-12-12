@@ -46,6 +46,8 @@ export interface Step {
   // Text the recogniser listens for (defaults to `said`).
   match?: string
   lang?: string
+  // Fire on any sentence (2+ words, then a short pause), whatever was recognised.
+  anySpeech?: boolean
   // Mode switched on as soon as this step starts.
   modeOnStart?: Mode
   // Mode switched on after this step is matched.
@@ -115,6 +117,7 @@ export const STEPS: Step[] = [
     said: 'Nowa wersja sklepu zapycha pamięć serwera.',
     match: 'nowa wersja sklepu zapycha pamięć serwera',
     lang: 'pl-PL',
+    anySpeech: true,
     thinking: ['Transcribing Polish', '"zapycha pamięć" → overloaded the server', 'Speaking as Miłosz, in his voice'],
     packets: [
       { from: 'milosz', type: 'envelope', text: 'Polish · 🔒 10 minutes · cause: new shop version' },

@@ -202,10 +202,20 @@ export default function MeetApp() {
       const base = score(i)
       for (const j of cands) if (j !== i && score(j) >= base + 0.3) { owner = j; break }
       setCaptions((c) => ({ ...c, [STEPS[owner].speaker]: variants[0] }))
-      const firing = cands.find((j) => variants.some((v) => shouldFire(v, STEPS[j].match ?? STEPS[j].said, isFinal, STEPS[j].said)))
+      let firing = cands.find((j) => variants.some((v) => shouldFire(v, STEPS[j].match ?? STEPS[j].said, isFinal, STEPS[j].said)))
+      // Lines like the Polish one fire on any sentence once the speaker pauses.
+      if (firing === undefined && STEPS[i].anySpeech && isFinal && (variants[0] ?? '').trim().split(/\s+/).length >= 2) firing = i
       if (firing === undefined) return
       if (firing !== i) skipToRef.current(firing)
       fireRef.current()
+    }
+    // Safety net for anySpeech lines: the browser heard speech end, even if it produced no words.
+    let speechStep = -1
+    rec.onspeechstart = () => { speechStep = stepRef.current }
+    rec.onspeechend = () => {
+      const i = stepRef.current
+      if (speechStep !== i || !STEPS[i].anySpeech) return
+      window.setTimeout(() => { if (stepRef.current === i && wantListening.current && !firedRef.current) fireRef.current() }, 500)
     }
     rec.onresult = (e: any) => {
       let prefix = ''
