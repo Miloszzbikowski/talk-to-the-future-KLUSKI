@@ -24,11 +24,77 @@ Team of 4. All code, comments, commits, docs and UI copy are in English.
 - Problem statement from WorldDirect: it is 2036 and we look back at 2026, when people typed messages, wrote emails, missed calls, sat through meetings just to exchange information, switched between apps and channels, and sometimes still used fax. Find a real everyday communication problem of 2026 (complicated, inefficient, frustrating or unnecessary), imagine how we will communicate in 2036, and bring our solution to life with a technical proof of concept. The goal is the better idea, not the most software.
 - End user: open, we choose (professional, personal or in between).
 - Constraints: none on medium, technology or use case. Only work created during the event counts. A PoC is required.
-- Our one-sentence solution: TODO
-- Demo scenario (the exact 3-minute flow we show the jury): TODO
+- Our one-sentence solution: every person has a personal agent that knows their context; when people connect, the agents exchange context so each person hears what the other **meant**, not only what they said, across nationality, department and expertise.
+- Demo scenario: see "Demo scenario" under "Our idea" below.
 
-> **Check our idea against the brief first.** This repo was scaffolded before kick-off for a voice-agent ticket-triage idea (`agent/`, `n8n/`, `dashboard/`, `supabase/` and the data contract below). That was a guess at the challenge, not the brief. Before building further, the team must check the idea against "Communication 2036": 55% of the score is creativity and future vision, and "adding an AI feature alone is not a vision of the future", so a better 2026 hotline is unlikely to score well on its own. Keep, reframe or replace the idea as a team decision, then fill in the solution and demo scenario above. The stack and data contract below stay valid only if the idea stays.
 > Code written before the event does not count, so nothing built before 12 December may be presented as our work.
+> The repo was scaffolded before kick-off for a voice-agent ticket idea. That idea is dropped. Reuse its stack (ElevenLabs, n8n, Supabase, React) only where "Our idea" needs it.
+
+## Our idea (agreed by the team on 12 Dec, before 12:30)
+Working name: **Context Giver** (placeholder, not final).
+
+### Problem (2026)
+How might we close the gap between what is said and what is meant, across cultures, departments and expertise?
+- In business, people work in a shared language (usually English) but decode it by different rules: national culture (direct vs indirect, "a soft no"), regional English ("just now" in South Africa means later, not now), idioms carried over from a first language, and department jargon (MOQ, EXW, SSO, ROI) that other departments do not understand.
+- Result: misunderstandings, extra rounds of clarifying questions and lost time. Translation tools translate words, not meaning.
+
+### Insight
+Everyone is foreign to someone: by nationality, by department, by generation, by the way their mind works. It is one problem with many layers, not many separate problems.
+
+### Solution (2036)
+- Every person has a **personal agent** that knows their context. It learns from use and is built in layers: nationality/culture, department/expertise, generation, and individual preferences that the person sets themselves.
+- When people connect (call, meeting, message), their agents do a **context handshake**: each person agrees to connect, and the agents exchange context cards and agree the setting (for example "first price negotiation").
+- During the conversation, every utterance travels with context. Each listener gets the message adapted to them, plus a short note of what was **not said** (implied meaning, a clarification of jargon).
+- After the conversation, an **understood receipt** confirms what each side actually took away (who agreed to what, by when). In 2026 we had read receipts; in 2036 we have understood receipts.
+- The agent adapts the form, never the content: it does not negotiate or decide for the person.
+
+### Demo scenario (browser call, about 50 seconds, all in English)
+Three-way business call. Personas (rename to fit the team):
+- **Lucía**, Spain, procurement: relationship-first, uses Spanish expressions in English.
+- **Piotr**, Poland, sales engineer: direct, numbers first, uses jargon.
+- **Thabo**, South Africa, logistics partner: South African English.
+
+| Time | What happens | What the panel shows |
+|---|---|---|
+| 0-8 s | All three click Connect | Three context cards; agents set the scene: "first price and delivery negotiation" |
+| 8-18 s | Lucía: "Piotr, give us a hand with the price, because our budget is going out of its mother." | Piotr: "She is asking for a discount; your price is above their budget." Literal line in grey. |
+| 18-30 s | Piotr: "With MOQ 500 and 6 weeks lead time EXW, I can do minus 5%." | Lucía: "5% off if you order at least 500 units, ready in 6 weeks, collected at their factory (you organise transport)." |
+| 30-42 s | Thabo: "No stress, I'll sort out the transport just now." | Piotr: "He will arrange it later, not right now. Ask for a time if you need it today." Piotr asks "By when?", Thabo: "Monday". |
+| 42-50 s | Lucía: "OK, we will talk it calmly." | Piotr: "Likely a soft no to 5%; expect a counter-offer." Call ends; understood receipt for all: "5% at MOQ 500 · transport quote from Thabo by Monday · Lucía counter-offers by Friday". |
+
+Pitch hook: "Same language. Three meanings." Optional 10-second opener: one manager says "Let's have it by the end of the week" and three colleagues read three different deadlines.
+
+### Scope: build vs roadmap
+| Build for the demo (must) | Build if time allows (should) | Roadmap slide only |
+|---|---|---|
+| Context cards for the 3 personas | Understood receipt read out by an ElevenLabs voice | Earbud/wearable hardware |
+| Connect button and context handshake | "View original" toggle per line | Generations, neurodiversity (for example autism), sign language, accessibility |
+| Press-to-talk, speech to text | Calendar follow-up created from the receipt | Email and chat as output formats |
+| One LLM step per utterance: adapted line per listener, "not said" note, grey literal line | | Agent answers simple requests by itself (for example sends a PDF) |
+| Adapted line shown as text and spoken in a distinct voice per persona | | Phone calls and real-time streaming |
+
+### Guardrails (say them in the pitch)
+- The original words are always visible next to the adapted version.
+- Numbers, dates, prices and commitments are never changed by the agent.
+- Context comes from the person's own profile and history, never from stereotypes or diagnoses. Each person decides what their card shares.
+- No emotion recognition: the EU AI Act bans inferring employees' emotions at work (Art. 5(1)(f)). A mood or status is only what the person sets themselves.
+- Everyone is told the conversation is AI-assisted (AI Act Art. 50). Data stays in the EU (WorldDirect selling point).
+- Input does not have to be voice: typing works too, so people who do not speak are not excluded.
+
+### Competitors (checked 12 Dec 2026)
+- Microsoft Teams Interpreter: live speech translation in meetings and 1:1 calls, can keep your voice; no cultural adaptation.
+- DeepL Voice: live meeting translation.
+- Grammarly Reader Reactions: predicts how a text lands with a chosen reader profile (role, not culture); text only.
+- Tone rewriters (Slack, Superhuman and others): generic tone changes.
+- Hackathon prototypes such as "Nuance" on Devpost: manual cultural friction check for pasted text.
+- Our difference: they help the writer polish words; we adapt to each reader's own context, both ways, with a handshake between agents and an understood receipt.
+
+### Open decisions (defaults until the team says otherwise)
+- Main demo: the three-way discount call above.
+- Format: browser, turn-based press-to-talk, text panel plus voice. No phone numbers, no LiveKit.
+- Email is not in the demo; roadmap only.
+- Demo shows nationality and department/expertise only.
+- Name: "Context Giver" is a placeholder.
 
 ## Judging criteria
 The best idea for the future of communication wins, not the best software: 75% idea, vision and value; 15% proof of concept; 10% pitch.
@@ -67,8 +133,9 @@ Key question for the jury: is this an idea that could make us wonder in 2036 why
 - Respect its labels: [PROJECTION], [INFERENCE], [GAP], [MEDIA], [VENDOR].
 
 ## Stack
-- Voice agent: ElevenLabs Agents (alternative: fonio.ai if the challenge is phone-first and German-language).
-- Automation and actions: n8n Cloud. The agent calls n8n through webhook tools.
+- Speech: ElevenLabs speech to text (input) and text to speech (one distinct voice per persona). ElevenLabs Agents only if we need a conversational agent; the demo does not.
+- Adaptation: one LLM call per utterance, with the speaker's and each listener's context card in the prompt. It runs in an n8n webhook or in the app; keep the prompt as a text file in `agent/`.
+- Automation and actions: n8n Cloud, optional (for example the calendar follow-up).
 - Data store: Supabase (Postgres), project `dzqzmgcoyzonfjdfjkmh` in an EU region (Ireland, eu-west-1), table `public.tickets`. Schema is already applied and seeded with 3 sample rows.
   - n8n writes rows with the Supabase node using the secret key (`sb_secret_...`). The secret key bypasses Row Level Security, so it lives only in the n8n credential.
   - RLS is on. The `anon` role may only `select` (demo data only, no real personal data).
@@ -80,58 +147,68 @@ Key question for the jury: is this an idea that could make us wonder in 2036 why
 - Partner tools (all optional): ElevenLabs, n8n, Lovable, fonio.ai, Granola. What each does and what is free: `research/partner-tools.md`.
 
 ## Data flow
-Caller -> ElevenLabs agent -> n8n webhook (POST) -> Supabase insert -> n8n returns ticket id -> agent reads it out
-Dashboard -> Supabase select + Realtime subscription -> dashboard UI
+Speaker presses to talk -> ElevenLabs speech to text -> LLM step (speaker card + listener cards) -> Supabase insert into `utterances` -> Realtime -> each listener's browser shows the adapted line and plays it with ElevenLabs text to speech
+End of call -> LLM step builds the understood receipt from all utterances -> shown to everyone
+
+The old ticket flow (caller -> agent -> n8n -> `tickets`) is no longer used. Leave `tickets` in place; do not build on it.
 
 ## Repo layout
 | Folder | Area | Contents |
 |---|---|---|
-| `agent/` | Voice agent | System prompt, first message, FAQ / knowledge base, tool definitions, test scripts |
+| `agent/` | Agents | Adaptation prompt, context cards for the personas (JSON), demo script lines, test inputs |
 | `n8n/` | Automation | Exported n8n workflow JSON, webhook URLs and payload docs |
-| `dashboard/` | Frontend | React app shown in the demo |
+| `dashboard/` | Frontend | React app shown in the demo: call screen with Connect, press-to-talk and the per-listener panel |
 | `supabase/` | Data | `schema.sql`: table, RLS policy, Realtime, seed rows |
 | `pitch/` | Business & pitch | Pitch outline, demo script, market numbers with sources, Q&A prep |
 
-Roles and owners: TODO, assigned at kick-off.
+Roles and owners: TODO, the team decides (suggested split: voice and ElevenLabs, LLM prompt and context cards, call screen UI, pitch and deck).
 
-## Data contract (update at kick-off, then keep stable)
-All parts must use exactly these field names. Example for a call ticket:
+## Data contract (proposed 12 Dec, confirm before changing `supabase/schema.sql`)
+All parts must use exactly these field names. Values are lowercase where listed.
+
+Context card (one per persona; can live as JSON in `agent/cards/` for the demo):
 ```json
 {
-  "id": "number (set by the database, short so the agent can read it out)",
-  "created_at": "ISO 8601 timestamp (set by the database)",
-  "caller_name": "string",
-  "language": "en | de",
-  "intent": "string (one of the intents below)",
-  "summary": "string, 1-2 sentences",
-  "urgency": "low | medium | high",
-  "handed_to_human": "boolean",
-  "status": "new | in_progress | done"
+  "id": "string, for example lucia",
+  "display_name": "string",
+  "country": "string, for example Spain",
+  "department": "string, for example procurement",
+  "expertise": "string, short description of what jargon they know",
+  "communication_style": "string, for example relationship-first, indirect",
+  "notes": "string, anything the person chose to share"
 }
 ```
-Intents: TODO (3-5 max, for example `report_issue`, `check_status`, `book_appointment`, `talk_to_human`).
-Values are lowercase as listed. n8n normalises what the agent sends (for example "Medium" -> `medium`) before inserting.
-The schema lives in `supabase/schema.sql`; change it through a pull request.
+Utterance (one row per thing said; table `public.utterances`, Realtime on):
+```json
+{
+  "id": "number (set by the database)",
+  "created_at": "ISO 8601 timestamp (set by the database)",
+  "call_id": "string",
+  "speaker_id": "string, a context card id",
+  "original_text": "string, what was said (speech to text)",
+  "adaptations": "JSON object keyed by listener id: { adapted_text, not_said, literal_text }"
+}
+```
+Understood receipt: `{ "call_id": "string", "items": [ { "who": "card id", "what": "string", "by_when": "string or null" } ] }`.
 Changing the contract is a shared change: branch and pull request (see "Git workflow").
 
 ## Environment variables
 Secrets live in `.env` only (gitignored). Never commit keys, never paste them into code or docs.
 Keep `.env.example` up to date with variable names and empty values:
-- `ELEVENLABS_API_KEY`, `ELEVENLABS_AGENT_ID`
-- `N8N_WEBHOOK_URL` (POST, agent writes tickets)
+- `ELEVENLABS_API_KEY` (speech to text and voices; never expose it in the frontend, call ElevenLabs from n8n or a server function)
+- `N8N_WEBHOOK_URL` (POST, adaptation step, if it runs in n8n)
 - `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` (dashboard; Vite only exposes variables prefixed `VITE_`)
-- `VITE_USE_MOCK` (`true` = dashboard uses `dashboard/src/mock/tickets.json`)
+- `VITE_USE_MOCK` (`true` = the call screen uses canned utterances so the UI can be built before the pipeline works)
 - Never put the Supabase secret key (`sb_secret_...`) in `.env`, the repo or the frontend. It belongs only in the n8n credential.
 
-## Voice agent rules (agent/)
-- First sentence must say it is an AI assistant (EU AI Act Art. 50 transparency, in force since 2 August 2026).
-- Short answers: 1-2 sentences, one question at a time. No lists, links or long explanations in speech.
-- Answer only from the provided FAQ. If unsure, say so and offer a human.
-- Always offer handover to a human when the caller asks, is upset, or the request is out of scope.
-- Repeat collected details back to the caller before saving them.
-- Say "one moment, let me check" before any tool call.
-- Support English and German.
-- Keep the system prompt as a text file in `agent/` so the team can review changes in git.
+## Agent rules (agent/)
+- Tell everyone at the start that the conversation is AI-assisted (EU AI Act Art. 50).
+- Adapt form, never content: keep every number, date, price, name and commitment exactly as said.
+- Always return the literal line alongside the adapted line.
+- Adapted lines are short: 1-2 sentences. The "not said" note is one sentence or empty.
+- If the meaning is unclear, ask the speaker one clarifying question instead of guessing.
+- Use only what is in the context cards and the conversation. No stereotypes beyond the card, no inferred emotions or health conditions.
+- Keep the prompt and the cards as text files in `agent/` so the team can review changes in git.
 
 ## Git workflow
 - Small changes inside the area you are working on: commit straight to `main`. Run `git pull --rebase` before `git push`.
@@ -147,7 +224,7 @@ Keep `.env.example` up to date with variable names and empty values:
 
 ## How we work
 - Demo over completeness. Build only what the demo scenario needs.
-- Mock data first, so no part waits for another. `tickets` is seeded with sample rows; the dashboard runs with `VITE_USE_MOCK=true` until it is connected to Supabase.
+- Mock data first, so no part waits for another. The call screen runs with `VITE_USE_MOCK=true` and canned utterances until the speech and LLM pipeline works.
 - Keep it simple: no auth, no complex infrastructure, no new framework without asking the team.
 - Sync every 60-90 minutes: what works, what blocks, what we cut.
 - Feature freeze at 17:00, so the submission is complete before it locks at 18:00. After that: bug fixes, demo rehearsal and a backup screen recording only.
@@ -167,7 +244,7 @@ Keep `.env.example` up to date with variable names and empty values:
 
 ## Pitch (pitch/)
 Hard limit: 3 minutes of pitching, then 2 minutes of questions. The deck link must open for anyone with the link and be in the submission by 18:00.
-Structure, 6-8 slides: problem, who it affects, solution (live demo), how it works, business model (B2B via WorldDirect/A1), market, compliance (EU AI Act, data in the EU), next steps and team.
+Structure, 6-8 slides: problem ("same language, three meanings"), insight (everyone is foreign to someone), solution and live demo, how it works (agents, handshake, understood receipt), why it is not a translator (competitors), business model (B2B via WorldDirect/A1), trust and compliance (guardrails, EU AI Act, data in the EU), roadmap and team.
 - Every number on a slide needs a source in `pitch/sources.md`.
 - Live demo runs in the browser, not over a real phone line. Keep a backup recording.
 - Copy style: British English, plain sentences, no em-dashes.
