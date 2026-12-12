@@ -1,3 +1,5 @@
 node_modules
 dist
 .env
+public/mediapipe/vision_wasm_internal.*
+voice-samples/

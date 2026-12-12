@@ -14,6 +14,9 @@ const STOP = new Set(['the', 'and', 'you', 'will', 'are', 'was', 'for', 'its', '
 export function tokens(text: string): string[] {
   return text
     .toLowerCase()
+    .replace(/ł/g, 'l')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
     .replace(/[’`]/g, "'")
     .replace(/'(re|ll|s|t|ve|m|d)\b/g, '')
     .replace(/roll back/g, 'rollback')
