@@ -28,14 +28,14 @@ export interface Packet {
 
 // Sent when ContextGiver is switched on: owner context loaded, cards exchanged, setting agreed.
 export const HANDSHAKE: Packet[] = [
-  { from: 'milosz', type: 'card', text: 'IT · technical · literal & explicit · autistic (shared with consent)' },
+  { from: 'milosz', type: 'card', text: 'IT department · literal & explicit · neurodiverse (shared with consent)' },
   { from: 'sifiso', type: 'card', text: 'Customer service · non-technical · South African English · expressive' },
   { from: 'milosz', type: 'handshake', text: 'Consent ✓ · setting: incident call · data stays in the EU' },
 ]
 
 export const OWNER_CONTEXT: Record<PersonId, string[]> = {
-  milosz: ['Culture: Polish, direct', 'Expertise: IT, very technical', 'Personal: autistic, literal (consented)', 'Wants: exact times, no idioms'],
-  sifiso: ['Culture: South African English', 'Expertise: customer service', 'Personal: casual, expressive', 'Wants: friendly, no jargon'],
+  milosz: ['IT department', 'Culture: Polish, direct', 'Personal: neurodiverse, literal (consented)', 'Wants: exact times, no idioms'],
+  sifiso: ['Customer service', 'Culture: South African English', 'Personal: casual, expressive', 'Wants: friendly, no jargon'],
 }
 
 export interface Step {

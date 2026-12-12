@@ -3,6 +3,7 @@ import { STEPS, PEOPLE, HANDSHAKE, OWNER_CONTEXT, type Mode, type PersonId, type
 import voiceLines from './voice-lines.json'
 import { shouldFire, match } from './matcher'
 import { useSplitCamera } from './camera'
+import { Icon } from './icons'
 
 const params = new URLSearchParams(location.search)
 const LANG = params.get('lang') ?? 'en-US'
@@ -186,29 +187,39 @@ export default function MeetApp() {
     rec.continuous = true
     rec.interimResults = true
     rec.lang = LANG
-    rec.onresult = (e: any) => {
-      let text = ''
-      let lastFinal = false
-      for (let r = 0; r < e.results.length; r++) { text += ' ' + e.results[r][0].transcript; lastFinal = e.results[r].isFinal }
-      text = text.trim()
-      setHeard(text)
+    rec.maxAlternatives = 3
+    let silenceTimer = 0
+    const evaluate = (variants: string[], isFinal: boolean) => {
       if (!wantListening.current || firedRef.current) return
-      // Look at the expected line and the next two (same language): whoever's line it matches best is the speaker.
+      // Candidates: the expected line and the next two in the same language.
       const i = stepRef.current
       const lang = STEPS[i].lang ?? LANG
       const cands: number[] = []
       for (let j = i; j < Math.min(STEPS.length, i + 3); j++) if ((STEPS[j].lang ?? LANG) === lang) cands.push(j)
-      let best = i
-      let bestScore = -1
-      for (const j of cands) {
-        const sc = match(text, STEPS[j].match ?? STEPS[j].said).score - (j - i) * 0.05
-        if (sc > bestScore) { bestScore = sc; best = j }
-      }
-      setCaptions((c) => ({ ...c, [STEPS[best].speaker]: text }))
-      const firing = cands.find((j) => shouldFire(text, STEPS[j].match ?? STEPS[j].said, lastFinal))
+      const score = (j: number) => Math.max(...variants.map((v) => match(v, STEPS[j].match ?? STEPS[j].said, STEPS[j].said).score))
+      // The caption belongs to the expected speaker unless another line clearly fits better.
+      let owner = i
+      const base = score(i)
+      for (const j of cands) if (j !== i && score(j) >= base + 0.3) { owner = j; break }
+      setCaptions((c) => ({ ...c, [STEPS[owner].speaker]: variants[0] }))
+      const firing = cands.find((j) => variants.some((v) => shouldFire(v, STEPS[j].match ?? STEPS[j].said, isFinal, STEPS[j].said)))
       if (firing === undefined) return
       if (firing !== i) skipToRef.current(firing)
       fireRef.current()
+    }
+    rec.onresult = (e: any) => {
+      let prefix = ''
+      const n = e.results.length
+      for (let r = 0; r < n - 1; r++) prefix += ' ' + e.results[r][0].transcript
+      const last = e.results[n - 1]
+      const variants: string[] = []
+      for (let k = 0; k < (last.length ?? 1); k++) if (last[k]) variants.push((prefix + ' ' + last[k].transcript).trim())
+      setHeard(variants[0] ?? '')
+      evaluate(variants, last.isFinal)
+      // Treat 0.7 s without new words as the end of the sentence, even if the browser has not finalised it yet.
+      window.clearTimeout(silenceTimer)
+      const at = stepRef.current
+      silenceTimer = window.setTimeout(() => { if (stepRef.current === at) evaluate(variants, true) }, 700)
     }
     let disposed = false
     const alive = () => !disposed && recRef.current === rec && wantListening.current
@@ -342,6 +353,13 @@ export default function MeetApp() {
   )
 }
 
+// "Culture: …", "Personal: …", "Wants: …" get a bold label.
+function Line({ text }: { text: string }) {
+  const m = text.match(/^(Culture|Personal|Wants):\s*(.*)$/)
+  if (!m) return <>{text}</>
+  return <><b className="font-semibold text-white">{m[1]}:</b> {m[2]}</>
+}
+
 function Tile(props: {
   id: PersonId
   canvas: React.RefObject<HTMLCanvasElement | null>
@@ -372,14 +390,14 @@ function Tile(props: {
       {props.agentsOn && (
         <div className="absolute right-4 top-14 w-72 animate-[agentin_.6s_cubic-bezier(.2,.9,.3,1.15)] rounded-xl border border-white/10 bg-black/60 p-3 text-xs backdrop-blur">
           <div className="flex items-center gap-2">
-            <span className={`flex h-6 w-6 items-center justify-center rounded-full bg-gradient-to-br ${accent} text-[10px] font-bold`}>AI</span>
+            <span className={`flex h-6 w-6 items-center justify-center rounded-full bg-gradient-to-br ${accent} text-white`}><Icon name="sparkle" className="h-3.5 w-3.5" /></span>
             <span className="font-semibold">{p.agentName}</span>
             {props.processing && <span className="ml-auto h-3 w-3 animate-spin rounded-full border-2 border-emerald-300 border-t-transparent" />}
           </div>
           <ul className="mt-2 space-y-1 text-slate-200">
             {props.thinking.lines.length === 0 && <li className="text-slate-500">Listening · knows {p.name}'s context</li>}
             {props.thinking.lines.slice(0, props.thinking.shown).map((l, k) => (
-              <li key={k} className="animate-[fadein_.25s_ease]"><span className="text-emerald-300">✓</span> {l}</li>
+              <li key={k} className="animate-[fadein_.25s_ease]"><span className="text-emerald-300">✓</span> <Line text={l} /></li>
             ))}
           </ul>
         </div>
@@ -395,7 +413,7 @@ function Tile(props: {
         ) : (
           <div key={props.delivered.key} className="absolute bottom-24 left-4 right-4 animate-[slideup_.45s_cubic-bezier(.2,.9,.3,1.15)] rounded-xl border border-emerald-400/40 bg-emerald-950/85 p-4 shadow-2xl">
             <div className="flex items-center gap-2 text-xs font-semibold text-emerald-300">
-              {props.hearing ? '🔊' : '✓'} {p.name} hears {PEOPLE[other(props.id)].name}, in {PEOPLE[other(props.id)].name}'s voice
+              <Icon name="translate" className={`h-4 w-4 ${props.hearing ? 'animate-pulse' : ''}`} /> {p.name} hears {PEOPLE[other(props.id)].name}, in {PEOPLE[other(props.id)].name}'s voice
             </div>
             <div className="mt-1 text-xl font-medium leading-snug">"{props.delivered.text}"</div>
           </div>
@@ -487,7 +505,7 @@ function Architecture({ onClose }: { onClose: () => void }) {
             <div key={id} className={`${box} ${col === 1 ? 'order-3' : 'order-1'}`}>
               <div className={`font-semibold ${id === 'milosz' ? 'text-sky-300' : 'text-amber-300'}`}>{PEOPLE[id].agentName}</div>
               <div className="mt-1 text-xs text-slate-400">Owner context (set by {PEOPLE[id].name}, learns from use)</div>
-              <ul className="mt-3 space-y-1 text-xs">{OWNER_CONTEXT[id].map((l) => <li key={l}>• {l}</li>)}</ul>
+              <ul className="mt-3 space-y-1 text-xs">{OWNER_CONTEXT[id].map((l) => <li key={l}>• <Line text={l} /></li>)}</ul>
               <div className="mt-3 rounded-lg bg-white/5 p-2 text-xs text-slate-400">Shares only what the owner allows. Hears the owner live (speech to text), speaks to the owner in the form they need.</div>
             </div>
           ))}
@@ -512,29 +530,36 @@ function ControlBar({ mode, micOn, camOn, onToggle, onMode, onMic, onCam }: {
   mode: Mode; micOn: boolean; camOn: boolean
   onToggle: () => void; onMode: (m: Mode) => void; onMic: () => void; onCam: () => void
 }) {
-  const round = 'flex h-12 w-12 items-center justify-center rounded-full text-lg'
+  const round = 'group relative flex h-14 w-14 items-center justify-center rounded-full text-white transition-all duration-200 hover:brightness-125 active:scale-95'
+  const on = mode !== 'off'
   return (
     <div className="flex items-center justify-center gap-3 pb-5">
-      <button onClick={onMic} className={`${round} ${micOn ? 'bg-[#3c4043]' : 'bg-rose-600'}`} title="Microphone (M)">🎙</button>
-      <button onClick={onCam} className={`${round} ${camOn ? 'bg-[#3c4043]' : 'bg-rose-600'}`} title="Camera (C)">📷</button>
-      <button onClick={onToggle}
-        className={`flex h-12 items-center gap-2 rounded-full px-5 text-sm font-semibold transition ${mode !== 'off' ? 'bg-gradient-to-r from-emerald-400 to-sky-500 text-slate-950' : 'bg-[#3c4043] text-white'}`}
-        title="ContextGiver (T)">
-        <span className={`h-3 w-6 rounded-full ${mode !== 'off' ? 'bg-slate-950/40' : 'bg-slate-500'} relative`}>
-          <span className={`absolute top-0 h-3 w-3 rounded-full bg-white transition-all ${mode !== 'off' ? 'left-3' : 'left-0'}`} />
+      <button onClick={onMic} className={`${round} ${micOn ? 'bg-[#3c4043]' : 'bg-[#ea4335]'}`} title="Microphone (M)">
+        <Icon name={micOn ? 'mic' : 'micOff'} />
+      </button>
+      <button onClick={onCam} className={`${round} ${camOn ? 'bg-[#3c4043]' : 'bg-[#ea4335]'}`} title="Camera (C)">
+        <Icon name={camOn ? 'cam' : 'camOff'} />
+      </button>
+      <button className={`${round} bg-[#3c4043]`} title="Live captions"><Icon name="cc" /></button>
+      <button onClick={onToggle} title="ContextGiver (T)"
+        className={`relative flex h-14 items-center gap-3 overflow-hidden rounded-full pl-4 pr-6 text-[15px] font-medium transition-all duration-300 active:scale-95 ${on ? 'bg-[#8ab4f8] text-[#062e6f] shadow-[0_0_24px_rgba(138,180,248,.45)]' : 'bg-[#3c4043] text-white hover:brightness-125'}`}>
+        <span className={`flex h-8 w-8 items-center justify-center rounded-full transition-all duration-300 ${on ? 'rotate-[360deg] bg-[#062e6f] text-[#8ab4f8]' : 'bg-white/10'}`}>
+          <Icon name="sparkle" className="h-5 w-5" />
         </span>
         ContextGiver
       </button>
-      {mode !== 'off' && (
-        <div className="flex rounded-full bg-[#3c4043] p-1 text-xs">
-          {(['text', 'voice'] as Mode[]).map((m) => (
-            <button key={m} onClick={() => onMode(m)} className={`rounded-full px-3 py-2 ${mode === m ? 'bg-white text-slate-900' : 'text-slate-300'}`}>
-              {m === 'text' ? 'Context messages' : 'Voice translation'}
-            </button>
-          ))}
-        </div>
-      )}
-      <button className={`${round} w-16 bg-rose-600`} title="Leave">📞</button>
+      <div className={`flex items-center gap-1 overflow-hidden rounded-full bg-[#3c4043] transition-all duration-300 ${on ? 'max-w-md p-1 opacity-100' : 'max-w-0 p-0 opacity-0'}`}>
+        {(['text', 'voice'] as Mode[]).map((m) => (
+          <button key={m} onClick={() => onMode(m)}
+            className={`flex items-center gap-2 whitespace-nowrap rounded-full px-4 py-3 text-sm transition-all duration-200 ${mode === m ? 'bg-[#a8c7fa] text-[#062e6f]' : 'text-slate-200 hover:bg-white/10'}`}>
+            <Icon name={m === 'text' ? 'chat' : 'translate'} className="h-5 w-5" />
+            {m === 'text' ? 'Context messages' : 'Voice translation'}
+          </button>
+        ))}
+      </div>
+      <button className="flex h-14 w-20 items-center justify-center rounded-full bg-[#ea4335] text-white transition hover:brightness-110 active:scale-95" title="Leave call">
+        <Icon name="callEnd" className="h-7 w-7" />
+      </button>
     </div>
   )
 }

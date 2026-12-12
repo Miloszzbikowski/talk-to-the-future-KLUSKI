@@ -10,7 +10,7 @@ Every person has one personal agent. Agents never talk to the other person direc
 
 ## 1. Where the context comes from (per owner)
 - Layers set by the owner and learned from use: culture and language, expertise and department, personal style
-  (for example autism, only if the owner adds it and allows sharing), preferences ("exact times, no idioms").
+  (for example neurodiversity, only if the owner adds it and allows sharing), preferences ("exact times, no idioms").
 - Each layer has a sharing level: private, shared with this contact, shared with everyone.
 - Never inferred from nationality, never from emotion recognition (EU AI Act Art. 5(1)(f)).
 
