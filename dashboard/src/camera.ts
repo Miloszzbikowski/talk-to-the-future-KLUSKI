@@ -27,17 +27,38 @@ export function useSplitCamera(enabled: boolean) {
     const current: (Box | null)[] = [null, null]
     let lastDetect = 0
 
+    // Retries: the camera can be busy for a moment, or play() can be refused before a click
+    // (for example inside the pitch deck's iframe). Try again every 1.5 s and on any key or click.
+    let tries = 0
+    let retryTimer = 0
+    const retryNow = () => { if (!stop && video.paused) { window.clearTimeout(retryTimer); start() } }
+    window.addEventListener('pointerdown', retryNow)
+    window.addEventListener('keydown', retryNow)
+    let starting = false
     async function start() {
+      if (starting || stop) return
+      starting = true
       setStatus('starting')
       try {
-        stream = await navigator.mediaDevices.getUserMedia({ video: { width: 1920, height: 1080 }, audio: false })
+        if (!stream || !stream.active) {
+          stream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false })
+            .catch(() => navigator.mediaDevices.getUserMedia({ video: true, audio: false }))
+        }
+        if (stop) { stream?.getTracks().forEach((t) => t.stop()); return }
         video.srcObject = stream
         await video.play()
         setStatus('on')
-      } catch {
+      } catch (e) {
+        console.warn('Camera not started, retrying', e)
         setStatus('error')
+        if (tries++ < 40) retryTimer = window.setTimeout(start, 1500)
         return
+      } finally {
+        starting = false
       }
+      if (detector) return
+      window.removeEventListener('pointerdown', retryNow)
+      window.removeEventListener('keydown', retryNow)
       try {
         const vision = await import('@mediapipe/tasks-vision')
         const fileset = await vision.FilesetResolver.forVisionTasks('/mediapipe')
@@ -132,6 +153,9 @@ export function useSplitCamera(enabled: boolean) {
     start()
     return () => {
       stop = true
+      window.clearTimeout(retryTimer)
+      window.removeEventListener('pointerdown', retryNow)
+      window.removeEventListener('keydown', retryNow)
       stream?.getTracks().forEach((t) => t.stop())
       detector?.close?.()
       setStatus('off')
