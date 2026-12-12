@@ -8,6 +8,7 @@ export function useSplitCamera(enabled: boolean) {
   const right = useRef<HTMLCanvasElement>(null)
   const [status, setStatus] = useState<'off' | 'starting' | 'on' | 'error'>('off')
   const [faces, setFaces] = useState(0)
+  const recenterRef = useRef(0)
 
   useEffect(() => {
     if (!enabled) return
@@ -18,6 +19,11 @@ export function useSplitCamera(enabled: boolean) {
     video.muted = true
     video.playsInline = true
     const target: (Box | null)[] = [null, null]
+    // Stabilisation: average the first detections, then lock the crop. It only moves again
+    // if a face walks out of the middle of its tile, or when recenter() is called (key F).
+    const samples: Box[][] = [[], []]
+    const locked = [false, false]
+    let seenRecenter = recenterRef.current
     const current: (Box | null)[] = [null, null]
     let lastDetect = 0
 
@@ -59,10 +65,29 @@ export function useSplitCamera(enabled: boolean) {
         .slice(0, 2)
         .sort((a: Box, b: Box) => a.cx - b.cx)
       setFaces(boxes.length)
-      if (boxes.length === 2) { target[0] = boxes[0]; target[1] = boxes[1] }
-      else if (boxes.length === 1) {
-        // one face: give it to the side of the picture it is on
-        target[boxes[0].cx < W / 2 ? 0 : 1] = boxes[0]
+      if (recenterRef.current !== seenRecenter) {
+        seenRecenter = recenterRef.current
+        locked[0] = locked[1] = false
+        samples[0] = []; samples[1] = []
+      }
+      const assign: (Box | null)[] = [null, null]
+      if (boxes.length === 2) { assign[0] = boxes[0]; assign[1] = boxes[1] }
+      else if (boxes.length === 1) assign[boxes[0].cx < W / 2 ? 0 : 1] = boxes[0]
+      for (const i of [0, 1]) {
+        const b = assign[i]
+        if (!b) continue
+        if (!locked[i]) {
+          samples[i].push(b)
+          const n = samples[i].length
+          const avg = samples[i].reduce((a, x) => ({ cx: a.cx + x.cx / n, cy: a.cy + x.cy / n, h: a.h + x.h / n }), { cx: 0, cy: 0, h: 0 })
+          target[i] = avg
+          if (n >= 12) locked[i] = true
+        } else if (target[i]) {
+          const t = target[i]!
+          // dead zone: ignore small head movements
+          const drift = Math.hypot(b.cx - t.cx, b.cy - t.cy)
+          if (drift > t.h * 0.9 || Math.abs(b.h - t.h) > t.h * 0.45) target[i] = { cx: b.cx, cy: b.cy, h: b.h }
+        }
       }
     }
 
@@ -76,7 +101,7 @@ export function useSplitCamera(enabled: boolean) {
       const fallback: Box = { cx: W * (i === 0 ? 0.25 : 0.75), cy: H * 0.45, h: H * 0.3 }
       const t = target[i] ?? fallback
       const c = current[i] ?? t
-      const k = 0.12 // smoothing
+      const k = 0.05 // smoothing: slow, calm camera moves
       const n = { cx: c.cx + (t.cx - c.cx) * k, cy: c.cy + (t.cy - c.cy) * k, h: c.h + (t.h - c.h) * k }
       current[i] = n
       // crop so the face is ~38% of the tile height, a little above centre
@@ -113,5 +138,5 @@ export function useSplitCamera(enabled: boolean) {
     }
   }, [enabled])
 
-  return { left, right, status, faces }
+  return { left, right, status, faces, recenter: () => { recenterRef.current++ } }
 }
