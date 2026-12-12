@@ -35,6 +35,7 @@ export default function MeetApp() {
   const [camOn, setCamOn] = useState(!params.has('nocam'))
   const [debug, setDebug] = useState(params.has('debug'))
   const [micError, setMicError] = useState<string | null>(null)
+  const [joined, setJoined] = useState(false)
   const cam = useSplitCamera(camOn)
 
   const stepRef = useRef(0)
@@ -174,14 +175,18 @@ export default function MeetApp() {
       setCaptions((c) => ({ ...c, [s.speaker]: text }))
       if (shouldFire(text, s.match ?? s.said, lastFinal)) fireRef.current()
     }
+    let disposed = false
+    const alive = () => !disposed && recRef.current === rec && wantListening.current
+    rec.onstart = () => setMicError(null)
     rec.onerror = (e: any) => {
-      if (e.error === 'not-allowed') setMicError('Microphone blocked. Allow it, or use Space to advance.')
-      else if (e.error === 'network') setMicError('Speech recognition has no network. Use Space to advance.')
+      console.warn('speech recognition error', e.error)
+      if (e.error === 'not-allowed' || e.error === 'service-not-allowed') setMicError('Microphone blocked: click the lock icon in the address bar, allow the microphone, reload. Space still advances.')
+      else if (e.error === 'network') setMicError('Speech recognition has no internet connection. Space still advances.')
+      else if (e.error === 'audio-capture') setMicError('No microphone found. Check the input device in Windows sound settings.')
     }
-    rec.onend = () => { if (wantListening.current) setTimeout(() => { if (wantListening.current) try { rec.start() } catch { /* */ } }, 30) }
+    rec.onend = () => { if (alive()) setTimeout(() => { if (alive()) try { rec.start() } catch { /* */ } }, 30) }
     recRef.current = rec
-    goTo(0)
-    return () => { wantListening.current = false; rec.abort() }
+    return () => { disposed = true; wantListening.current = false; rec.abort() }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
@@ -213,8 +218,17 @@ export default function MeetApp() {
     goTo(0)
   }, [goTo])
 
+  // A click is needed first: browsers only allow microphone recognition and audio playback after a user gesture.
+  const join = useCallback(() => {
+    setJoined(true)
+    const a = new Audio()
+    a.play().catch(() => { /* just unlocking audio */ })
+    goTo(0)
+  }, [goTo])
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (!joined) { if (['Space', 'Enter', 'ArrowRight', 'PageDown'].includes(e.code)) { e.preventDefault(); join() } return }
       if (['Space', 'ArrowRight', 'PageDown', 'Enter'].includes(e.code)) {
         e.preventDefault()
         if (state === 'listening') fire()
@@ -229,7 +243,7 @@ export default function MeetApp() {
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [state, step, fire, goTo, reset, startListening, stopListening])
+  }, [joined, join, state, step, fire, goTo, reset, startListening, stopListening])
 
   const on = mode !== 'off'
   const s = STEPS[step]
@@ -264,6 +278,14 @@ export default function MeetApp() {
         onToggle={() => setMode((m) => (m === 'off' ? 'text' : 'off'))}
         onMode={setMode} onMic={() => setMicOn((v) => !v)} onCam={() => setCamOn((v) => !v)} />
 
+      {!joined && (
+        <div className="absolute inset-0 z-30 flex flex-col items-center justify-center gap-6 bg-[#202124]/95">
+          <div className="text-3xl font-light">Ready to join?</div>
+          <div className="text-sm text-slate-400">Incident sync · Miłosz and Sifiso</div>
+          <button onClick={join} className="rounded-full bg-sky-500 px-8 py-3 text-lg font-medium text-slate-950 transition hover:scale-105">Join now</button>
+          <div className="text-xs text-slate-500">Allow the camera and microphone when Chrome asks.</div>
+        </div>
+      )}
       {showArch && <Architecture onClose={() => setShowArch(false)} />}
       {debug && (
         <div className="absolute bottom-24 left-4 max-w-xl rounded bg-black/80 p-3 font-mono text-xs text-slate-300">
