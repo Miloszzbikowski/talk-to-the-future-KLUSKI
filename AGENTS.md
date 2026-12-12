@@ -10,17 +10,46 @@ Team of 4. All code, comments, commits, docs and UI copy are in English.
 
 ## The event
 - Theme: the future of communication.
-- Challenge partner: WorldDirect. The concrete challenge is revealed at kick-off (see "Challenge" below).
-- Format: one day, about 8 hours of building, then evening pitches to a jury. Winners announced at 21:00.
-- Deliverables: a working prototype plus a short pitch with a live demo.
-- Judging criteria, pitch length and submission format: TODO, fill in after kick-off.
+- Challenge partner: WorldDirect. Challenge: "Communication 2036" (see "Challenge" below; full official text in `research/challenge.md`).
+- Format: one day, 8 hours of building, then evening pitches to a jury. Winners announced at 21:00.
+- **Submission deadline: 18:00.** One submission per team on the event page under "Your submission". Any member can edit it until 18:00, then it locks. No late submissions.
+  - Required: project name, tagline (one line), description (problem, solution, how we built it), pitch deck link (anyone with the link can open it), demo link (video, live app or clickable prototype), and whether we used ElevenLabs (only "yes" teams can win the ElevenLabs prize).
+  - Optional: demo video link, repository link, anything else for the jury.
+  - Every team member must be in our team on the website, or they are not part of the submission.
+- **Pitch: from 19:00.** 3 minutes of pitching, then 2 minutes of jury questions. If we tick "We pitch from our own laptop" we can show the live demo and/or the deck; otherwise the organisers show only our deck.
+- Prizes: 1st EUR 300, 2nd EUR 200, 3rd a one-day Axamer Lizum ski pass per member. Extra ElevenLabs prizes: overall winner gets 3 months Pro per member; best ElevenLabs project gets 3 months Scale per member.
+- Help on site from WorldDirect: Georg Rinnhofer (Head of Market Telecommunications), Philipp Kalb (Head of Technology Telecommunications), Mario Raunig (Marketing).
 
-## Challenge (fill in at kick-off)
-- Problem statement from WorldDirect: TODO
-- End user (who calls / who uses it): TODO
-- Constraints (their APIs, data, telephony, language): TODO
+## Challenge: Communication 2036
+- Problem statement from WorldDirect: it is 2036 and we look back at 2026, when people typed messages, wrote emails, missed calls, sat through meetings just to exchange information, switched between apps and channels, and sometimes still used fax. Find a real everyday communication problem of 2026 (complicated, inefficient, frustrating or unnecessary), imagine how we will communicate in 2036, and bring our solution to life with a technical proof of concept. The goal is the better idea, not the most software.
+- End user: open, we choose (professional, personal or in between).
+- Constraints: none on medium, technology or use case. Only work created during the event counts. A PoC is required.
 - Our one-sentence solution: TODO
 - Demo scenario (the exact 3-minute flow we show the jury): TODO
+
+> **Check our idea against the brief first.** This repo was scaffolded before kick-off for a voice-agent ticket-triage idea (`agent/`, `n8n/`, `dashboard/`, `supabase/` and the data contract below). That was a guess at the challenge, not the brief. Before building further, the team must check the idea against "Communication 2036": 55% of the score is creativity and future vision, and "adding an AI feature alone is not a vision of the future", so a better 2026 hotline is unlikely to score well on its own. Keep, reframe or replace the idea as a team decision, then fill in the solution and demo scenario above. The stack and data contract below stay valid only if the idea stays.
+> Code written before the event does not count, so nothing built before 12 December may be presented as our work.
+
+## Judging criteria
+The best idea for the future of communication wins, not the best software: 75% idea, vision and value; 15% proof of concept; 10% pitch.
+Each juror scores every criterion 0 to 5 (0 not met, 1 weak, 2 fair, 3 good, 4 very good, 5 outstanding). Score per criterion = points / 5 x weight; total 0 to 100.
+
+| Criterion | Weight | What the jury asks |
+|---|---|---|
+| Creativity & Originality | 30% | How surprising, unusual and original is the idea? Unusual approaches and new combinations score high. |
+| Innovation & Future Vision | 25% | How boldly does it go beyond today's ways of communicating? Adding an AI feature alone is not a vision of the future. |
+| Problem Relevance & Value | 20% | Is the 2026 problem relevant and easy to understand, and is the benefit clear? |
+| Technical Proof of Concept | 15% | Does the PoC convincingly show the core idea? A working demo is enough. Code quality, scalability and production readiness are not assessed. |
+| Presentation & Wow Factor | 10% | A clear, memorable, engaging problem-solution story. |
+
+Key question for the jury: is this an idea that could make us wonder in 2036 why we were still communicating in such a cumbersome way in 2026?
+
+## Hackathon rules
+- A technical proof of concept is required. It does not need to be production-ready.
+- Start from a real communication problem of 2026 and show a solution for 2036.
+- No restrictions on medium (speech, text, video, gestures, thoughts, something new), who talks (human to human, human to machine, machine to machine), technology or use case.
+- Only work created during the event counts. Prepared ideas are fine; code written beforehand is not.
+- Open-source libraries, public APIs and existing tools are allowed if we respect their licences. Partner tools are optional (summary in `research/partner-tools.md`).
 
 ## About WorldDirect (context for product decisions)
 - Software and IT infrastructure company, 100% subsidiary of A1 Telekom Austria, HQ in Sistrans near Innsbruck.
@@ -31,6 +60,8 @@ Team of 4. All code, comments, commits, docs and UI copy are in English.
 
 ## Knowledge base (read before deciding)
 `research/knowledge-base.md` holds verified, sourced research compiled on 11 Dec 2026: EU AI Act and GDPR rules for voice agents, Austrian call-recording and accessibility law, pitch statistics, WorldDirect/A1 facts, reference cases, tool limits and build gotchas for ElevenLabs, n8n and Supabase.
+- `research/challenge.md` holds the full official challenge text, rules and judging criteria. `research/partner-tools.md` summarises the partner tools.
+- The knowledge base was written before kick-off for a voice-agent idea. Where its event facts differ (for example prizes), `research/challenge.md` wins.
 - Before product, architecture, compliance or pitch decisions, read the relevant section (search by heading; do not load the whole file if one section answers the question).
 - Use numbers only from that file or from a new official source you cite. Never invent statistics.
 - Respect its labels: [PROJECTION], [INFERENCE], [GAP], [MEDIA], [VENDOR].
@@ -46,7 +77,7 @@ Team of 4. All code, comments, commits, docs and UI copy are in English.
 - Dashboard: React + Vite + TypeScript + Tailwind CSS, built with Claude Code or Codex in `dashboard/`.
   Reads `tickets` directly with `@supabase/supabase-js` and the publishable key, and subscribes to Realtime inserts.
   Do not read data through n8n webhooks: every webhook call counts as an n8n execution (trial cap: 1,000).
-- Partner credits available: ElevenLabs, n8n, Lovable, fonio.ai, Granola, Thrad.
+- Partner tools (all optional): ElevenLabs, n8n, Lovable, fonio.ai, Granola. What each does and what is free: `research/partner-tools.md`.
 
 ## Data flow
 Caller -> ElevenLabs agent -> n8n webhook (POST) -> Supabase insert -> n8n returns ticket id -> agent reads it out
@@ -119,7 +150,7 @@ Keep `.env.example` up to date with variable names and empty values:
 - Mock data first, so no part waits for another. `tickets` is seeded with sample rows; the dashboard runs with `VITE_USE_MOCK=true` until it is connected to Supabase.
 - Keep it simple: no auth, no complex infrastructure, no new framework without asking the team.
 - Sync every 60-90 minutes: what works, what blocks, what we cut.
-- Feature freeze 2 hours before pitches. After that: bug fixes, demo rehearsal and a backup screen recording only.
+- Feature freeze at 17:00, so the submission is complete before it locks at 18:00. After that: bug fixes, demo rehearsal and a backup screen recording only.
 
 ## Instructions for AI coding agents (Claude Code and Codex)
 - Before larger changes, propose a short plan and wait for a go-ahead.
@@ -135,6 +166,7 @@ Keep `.env.example` up to date with variable names and empty values:
 - TODO: add other commands as the project grows.
 
 ## Pitch (pitch/)
+Hard limit: 3 minutes of pitching, then 2 minutes of questions. The deck link must open for anyone with the link and be in the submission by 18:00.
 Structure, 6-8 slides: problem, who it affects, solution (live demo), how it works, business model (B2B via WorldDirect/A1), market, compliance (EU AI Act, data in the EU), next steps and team.
 - Every number on a slide needs a source in `pitch/sources.md`.
 - Live demo runs in the browser, not over a real phone line. Keep a backup recording.
