@@ -97,3 +97,21 @@
 - No study that isolates misunderstanding of meaning from information overload or searching.
 - No recent primary source on the cost of cross-cultural misunderstanding (the UK figure is from 2006).
 - The 2024 Grammarly report's own hours-lost figure was not confirmed; 4.8 hours comes from the 2025 report summary.
+
+---
+
+## Verification against primary pages (12 December 2026, later the same day)
+
+Pages were opened directly and the figures matched against the page text.
+
+| Figure | Status | What the page says | Page |
+|---|---|---|---|
+| 7.47 hours a week lost; USD 12,506 per employee; up to USD 1.2 trillion; 1,001 knowledge workers and 251 leaders | **VERIFIED** on Grammarly's own research page | "business leaders estimate their teams lose 7.47 hours per week due to poor communication"; "a sunk cost of $12,506 per employee per year"; "as much as $1.2 trillion per year in wasted labor hours" (US) | [Grammarly](https://www.grammarly.com/business/learn/state-of-business-communication-research) |
+| Over 40 hours a week on communication (HR, large and hybrid teams) | **VERIFIED** | "HR teams, large teams (20+ members), and hybrid workers report spending over 40 hours each week on communication alone" | [Grammarly 2024](https://www.grammarly.com/business/learn/introducing-2024-state-of-business-communication/) |
+| Communication failures in 30% of malpractice cases; 1,744 deaths; USD 1.7bn | **VERIFIED** (the 23,658 case count is not on this page) | "Communication failures were a factor in 30 percent of the malpractice cases examined by CRICO Strategies ... The cases, including 1,744 deaths"; "$1.7 billion in malpractice costs" | [CRICO, 1 Feb 2016](https://www.rmf.harvard.edu/news-and-blog/in-the-news-home/in-the-news/2016/february/communication-failures-linked-to-1744-deaths-in-five-years) |
+| 40% of asserted cases 2014 to 2024 | **VERIFIED**, plus a new figure | "40% of asserted MPL cases from 2014–2024 involved communication-related factors"; provider-to-patient failures "now seen in 63% of communication-related cases, up from 58% in 2015". Database = one third of all US malpractice claims. | [Candello, Nov 2025](https://rmfcd1-prod.rmf.harvard.edu/News-and-Blog/Press-Releases-Home/Press-Releases/2025/November/2025BenchmarkingReport10yearlookbackComm) |
+| 25% of time searching for answers; 12,000 knowledge workers and 200 executives | **VERIFIED** | "Atlassian's survey of 12,000 knowledge workers and 200 executives found that leaders and teams waste 25% of their time just searching for answers" | [Atlassian, State of Teams 2025](https://www.atlassian.com/blog/state-of-teams-2025) |
+| 2.4 billion hours (Fortune 500); 53% must ask someone | **NOT FOUND** on the Atlassian blog page; secondhand only | n/a | n/a |
+| 117 emails and 153 Teams messages a day; interrupted every 2 minutes | **VERIFIED** earlier on Microsoft's page. Note: telemetry excludes EU customers. | | [Microsoft WorkLab](https://www.microsoft.com/en-us/worklab/work-trend-index/breaking-down-infinite-workday) |
+| PMI: 56% of project money at risk from ineffective communication | **NOT VERIFIED**: the PMI site refused the request (HTTP 403) | n/a | [PMI](https://www.pmi.org/learning/thought-leadership/pulse/essential-role-communications) |
+| EIU/Lucidchart: different communication styles 42% | **NOT VERIFIED**: the Lucid site refused the request (HTTP 403) | n/a | [Lucid](https://lucid.co/lucidchart/research/economist-report) |
