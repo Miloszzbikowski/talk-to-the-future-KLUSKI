@@ -238,6 +238,10 @@ h2{font-size:56px;line-height:1.08;letter-spacing:-.02em;font-weight:800;margin:
 .tla{font-size:28px;color:var(--lav2);margin:12px 0}
 .tlm{font-size:29px;font-weight:800;color:var(--teal);line-height:1.25;opacity:0;transform:translateY(8px);transition:all .6s var(--ease)}
 .active .tlm{opacity:1;transform:none;transition-delay:calc(var(--d,0) * 1ms + 900ms)}
+.vidwrap{position:relative;width:1200px;height:620px;margin:0 auto;border-radius:18px;overflow:hidden;background:#0E1020;box-shadow:0 24px 60px rgba(27,31,59,.35)}
+.vidwrap video{width:100%;height:100%;display:block;object-fit:contain;background:#0E1020}
+.vplay{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:none;background:var(--coral);color:#fff;border:0;border-radius:999px;padding:18px 30px;font:700 22px Inter,system-ui,sans-serif;cursor:pointer;box-shadow:0 12px 30px rgba(255,107,91,.45)}
+.vplay.on{display:block}
 /* ---------- market ---------- */
 .mkt{display:grid;grid-template-columns:560px 1fr;gap:60px;align-items:center;flex:1}
 .nest{position:relative;width:520px;height:520px}
@@ -414,33 +418,12 @@ body.present #exitp{display:block}
 </section>
 
 <!-- 8 -->
-<section class="slide light" id="demoSlide" data-title="Live demo" data-notes="Play the demo video here. Point out three moments: what Lena meant, the question Common Ground asks Tom, and both confirming the dictionary entry. To embed the recording, set VIDEO_URL at the top of the script.">
+<section class="slide light" id="demoSlide" data-title="Live demo" data-notes="The video starts by itself. An incident call: Milosz (Polish, IT) and Sifiso (South African, customer service). Each has an agent that shares their context with consent, agrees the intent, asks when something is unclear ('You're a star': literal or praise?), verifies that times and facts are unchanged, and delivers the message in the speaker's own voice. Point out: it asks instead of guessing, and both sides see everything. Click the video to pause.">
   <div class="top"><div class="brand"><div class="mini"><i></i><i></i></div>Common Ground</div><span>From words to understanding</span></div>
-  <h2 class="r" style="margin:30px 0 24px">Live: Lena and Tom on a video call</h2>
-  <div class="demo">
-    <div class="call r" style="--d:150">
-      <div class="bar"><span class="live">LIVE DEMO</span><span>🛡 End-to-end understanding</span></div>
-      <div class="tiles2">
-        <div class="cam talk"><div class="av"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></div><div class="who">Lena, engineer</div><div class="wave"><i></i><i></i><i></i><i></i></div></div>
-        <div class="cam"><div class="av"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></div><div class="who">Tom, manager</div></div>
-      </div>
-      <div class="said">SAID<b id="typed"></b></div>
-      <div class="cg">
-        <div class="hd"><div class="mini"><i></i><i></i></div>Common Ground</div>
-        <div class="step m" id="st1"><small>MEANT</small>Normal risk. Safe to go ahead.</div>
-        <div class="step a" id="st2"><small>ASKS TOM</small>Do you read 5% as safe, or as a warning?</div>
-        <div class="step u" id="st3"><small>UNDERSTOOD <span class="ok">✓</span></small>Tom: safe to go ahead. Both now mean the same thing.</div>
-      </div>
-      <iframe id="video" allow="autoplay; fullscreen" allowfullscreen title="Demo video"></iframe>
-    </div>
-    <div class="dict r rt" style="--d:300">
-      <svg viewBox="0 0 24 24" width="30" height="30" style="stroke:var(--peri);fill:none;stroke-width:2"><path d="M2 4h7a3 3 0 0 1 3 3v14a2 2 0 0 0-2-2H2zM22 4h-7a3 3 0 0 0-3 3v14a2 2 0 0 1 2-2h8z"/></svg>
-      <h4>Dictionary of us: Lena and Tom</h4>
-      <div class="ent" id="e1"><q>5% risk</q><div>= normal, safe to proceed</div></div>
-      <div class="ent" id="e2"><q>needs a closer look</q><div>= not blocking</div></div>
-      <div class="ent" id="e3"><q>by Friday</q><div>= a firm deadline</div></div>
-      <div class="conf" id="cf">✓✓ Confirmed by both</div>
-    </div>
+  <h2 class="r" style="margin:26px 0 18px">Demo: a real call, understood</h2>
+  <div class="vidwrap r z" style="--d:150">
+    <video id="demoVid" src="demo-video.mp4" preload="auto" playsinline controls></video>
+    <button class="vplay" id="vplay" type="button">▶&nbsp; Play the demo</button>
   </div>
   <div class="foot"><span>Talk to the Future · WorldDirect challenge</span><span class="pg"></span></div>
 </section>
@@ -489,8 +472,6 @@ body.present #exitp{display:block}
 <button id="exitp" onclick="present(false)">Exit (Esc)</button>
 
 <script>
-// Paste a YouTube embed or Loom embed link here to show the demo video on slide 8.
-const VIDEO_URL = "";
 
 const slides=[...document.querySelectorAll('.slide')];
 const deck=document.getElementById('deck'), dots=document.getElementById('dots'), notes=document.getElementById('notes');
@@ -519,23 +500,18 @@ function countUp(el){const to=parseFloat(el.dataset.to),dec=+el.dataset.dec||0,s
 function enter(s){
   s.querySelectorAll('.count').forEach(el=>{el.textContent='0';later(()=>countUp(el),700)});
   if(s.id==='demoSlide'){
-    const v=document.getElementById('video');
-    if(VIDEO_URL){v.src=VIDEO_URL;v.style.display='block';return}
-    const txt='"There is a 5% risk."',ty=document.getElementById('typed');ty.textContent='';
-    ['st1','st2','st3','e1','e2','e3','cf'].forEach(id=>document.getElementById(id).classList.remove('show'));
-    [...txt].forEach((c,k)=>later(()=>ty.textContent+=c,900+k*45));
-    const base=900+txt.length*45;
-    later(()=>show('st1'),base+500);later(()=>show('e1'),base+900);
-    later(()=>show('st2'),base+1900);later(()=>show('e2'),base+2300);
-    later(()=>show('st3'),base+3400);later(()=>show('e3'),base+3700);later(()=>show('cf'),base+4300);
+    const v=document.getElementById('demoVid'),bt=document.getElementById('vplay');
+    v.currentTime=0;bt.classList.remove('on');
+    later(()=>{const pr=v.play();if(pr&&pr.catch)pr.catch(()=>bt.classList.add('on'))},700);
   }
   if(s.querySelector('#l2')){const l2=document.getElementById('l2');l2.innerHTML='';'we still had to guess what people meant.'.split(' ').forEach((w,k)=>{const sp=document.createElement('span');sp.textContent=w+' ';sp.style.transitionDelay=(900+k*220)+'ms';l2.appendChild(sp)})}
 }
 function show(id){document.getElementById(id).classList.add('show')}
+document.getElementById('vplay').onclick=()=>{const v=document.getElementById('demoVid');v.play();document.getElementById('vplay').classList.remove('on')};
 
 function go(i){
   i=Math.max(0,Math.min(slides.length-1,i));timers.forEach(clearTimeout);timers=[];
-  const v=document.getElementById('video');if(v.src&&slides[i].id!=='demoSlide'){v.src='';v.style.display='none'}
+  const dv=document.getElementById('demoVid');if(dv&&slides[i].id!=='demoSlide')dv.pause();
   slides.forEach((s,j)=>s.classList.toggle('active',j===i));cur=i;
   [...dots.children].forEach((d,j)=>d.classList.toggle('on',j===i));
   document.getElementById('count').textContent=(i+1)+' / '+slides.length;
@@ -568,7 +544,7 @@ addEventListener('keydown',e=>{
   else if(e.key.toLowerCase()==='f')toggleFS();
   else if(e.key==='Escape'&&document.body.classList.contains('present'))present(false);
 });
-deck.addEventListener('click',e=>{if(e.target.closest('iframe'))return;const r=vp.getBoundingClientRect();go(e.clientX<r.left+r.width/3?cur-1:cur+1)});
+deck.addEventListener('click',e=>{if(e.target.closest('iframe,video,.vplay'))return;const r=vp.getBoundingClientRect();go(e.clientX<r.left+r.width/3?cur-1:cur+1)});
 let tx=null;addEventListener('touchstart',e=>tx=e.touches[0].clientX);addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx;if(Math.abs(dx)>50)go(cur+(dx<0?1:-1));tx=null});
 go(Math.max(0,(parseInt(location.hash.slice(1))||1)-1));
 </script>
