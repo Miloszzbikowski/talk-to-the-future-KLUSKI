@@ -271,6 +271,11 @@ h2{font-size:56px;line-height:1.08;letter-spacing:-.02em;font-weight:800;margin:
 .onode span{display:inline-block;background:#fff;padding:2px 8px;border-radius:8px;margin-top:6px;font-size:19px;font-weight:600;color:var(--ink);line-height:1.2}
 .onode em{display:block;font-style:normal;font-size:15px;font-weight:600;color:var(--coral)}
 .onode.hl .ob{background:#FFE9E6;border-color:var(--coral)}.onode.hl .ob svg{stroke:var(--coral)}
+.ttable{margin-top:30px;border-top:3px solid var(--ink)}
+.trow{display:flex;justify-content:space-between;align-items:center;padding:42px 10px;border-bottom:2px solid #E2E4F2}
+.tph{font-size:36px;color:#3A4066}
+.ttool{font-size:58px;font-weight:800;letter-spacing:-.02em;color:var(--ink)}
+.ttool.el{letter-spacing:-.01em}.ttool.cl{color:#D97757}.ttool.lv{background:linear-gradient(90deg,#FF6B5B,#7C83FD);-webkit-background-clip:text;background-clip:text;color:transparent}
 /* ---------- market ---------- */
 .mkt{display:grid;grid-template-columns:560px 1fr;gap:60px;align-items:center;flex:1}
 .nest{position:relative;width:520px;height:520px}
@@ -444,9 +449,8 @@ body.present #exitp{display:block}
 <!-- how -->
 <section class="slide light" data-title="How we built it" data-notes="How we built the proof of concept today. ElevenLabs is the voice: it hears the call and speaks the question. Claude is the meaning engine: it works out what was meant, keeps the dictionary of us and checks understanding. Lovable is the app the call runs in. Repeat the principle: no emotion reading, both sides see everything, it never speaks for you. IF ASKED who owns the data: you do. Work and private dictionaries are separate, nothing is shared without both people confirming, hosted in the EU by WorldDirect.">
   <div class="top"><div class="brand"><div class="mini"><i></i><i></i></div>Common Ground</div><span>How we built it</span></div>
-  <h2 class="r">How we built it in one day</h2>
-  <div class="build"><div class="bcard r" style="--d:200"><div class="ic" style="background:var(--peri)"><svg viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v4M8 23h8"/></svg></div><div class="bstep">1 · Voice</div><h4>ElevenLabs</h4><p>Listens to the call and turns speech into text. Speaks the clarifying question in a natural voice.</p></div><div class="barrow r" style="--d:380">→</div><div class="bcard r" style="--d:550"><div class="ic" style="background:var(--coral)"><svg viewBox="0 0 24 24"><path d="M12 3l1.9 5.8L20 10l-6.1 1.2L12 17l-1.9-5.8L4 10l6.1-1.2z"/><path d="M19 17l.8 2.2L22 20l-2.2.8L19 23l-.8-2.2L16 20l2.2-.8z"/></svg></div><div class="bstep">2 · Meaning engine</div><h4>Claude</h4><p>Works out what was meant, keeps the dictionary of us for each pair of people, and checks that the meaning landed.</p></div><div class="barrow r" style="--d:730">→</div><div class="bcard r" style="--d:900"><div class="ic" style="background:var(--teal)"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div><div class="bstep">3 · The app</div><h4>Lovable</h4><p>The video call interface with the live panel: what was said, what was meant, the question, and the understood receipt.</p></div></div>
-  <div class="principles r z" style="--d:1300">No emotion reading · Both sides see everything · It never speaks for you</div>
+  <h2 class="r">How we built it</h2>
+  <div class="ttable"><div class="trow r" style="--d:250"><span class="tph">Hear the call and speak in a natural voice</span><span class="ttool el">ElevenLabs</span></div><div class="trow r" style="--d:500"><span class="tph">Understand what was meant</span><span class="ttool cl">Claude</span></div><div class="trow r" style="--d:750"><span class="tph">Build the app and the video call</span><span class="ttool lv">Lovable</span></div></div>
   <div class="foot"><span>Talk to the Future · WorldDirect challenge</span><span class="pg"></span></div>
 </section>
 
