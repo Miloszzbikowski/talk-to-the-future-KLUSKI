@@ -1,6 +1,6 @@
 # Q&A prep: the 2 minutes of jury questions
 
-*Answers to the questions we expect. Keep each answer to two or three sentences. They are also on the backup slide "Questions we expect" and in the speaker notes (press N).*
+*Answers to the questions we expect. Keep each answer to two or three sentences. They are also in the speaker notes of the deck (press N).*
 
 ## The three questions most likely to come
 
@@ -32,3 +32,6 @@ Sold by WorldDirect and A1 per seat inside business telephony, at an assumed EUR
 
 **"Where do your numbers come from?"**
 7.47 hours a week: Grammarly and The Harris Poll, US business leaders, 2022. 25% of time searching: Atlassian 2025. 40% of malpractice cases: Candello 2025. All verified on the source pages; all US. Europe has not measured the cost of misunderstanding since 2006.
+
+**"Why now?"** (the slide was removed, so answer from memory)
+Until recently software could only move words. Now AI understands intent and context: more than a billion people use generative AI every month (DataReportal, 2026), and live translation already runs inside phone networks in 50+ languages (T-Mobile, 2026). Words are being solved; meaning is next, and nobody has built the layer that shares it.
