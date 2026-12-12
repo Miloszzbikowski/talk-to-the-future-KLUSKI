@@ -366,10 +366,10 @@ h2{font-size:56px;line-height:1.08;letter-spacing:-.02em;font-weight:800;margin:
 </section>
 
 <!-- 13 -->
-<section class="slide dark" data-title="Let's close the gap" data-notes="Close: In 2026 we had a receipt for every parcel, but none for being understood. In 2036 that will seem unbelievable. Then introduce the team.">
+<section class="slide dark" data-title="Let's close the gap" data-notes="Close: Unbelievable that in 2026 we still had to guess what people meant. With Common Ground, nobody has to guess. Then introduce the team.">
   <div class="top"><div class="brand"><div class="mini"><i></i><i></i></div>Common Ground</div><span>Let's close the gap</span></div>
   <div class="close">
-    <div class="l1 r" style="--d:100">In 2026 we had a receipt for every parcel.</div>
+    <div class="l1 r" style="--d:100">Unbelievable that in 2026</div>
     <div class="l2" id="l2"></div>
     <div class="sign r" style="--d:2200"><div><h3>Common Ground</h3><p>Team KLUSKI · Talk to the Future 2026</p></div><div class="venn2"><i></i><i></i></div></div>
   </div>
@@ -423,7 +423,7 @@ function enter(s){
     later(()=>show('st2'),base+1900);later(()=>show('e2'),base+2300);
     later(()=>show('st3'),base+3400);later(()=>show('e3'),base+3700);later(()=>show('cf'),base+4300);
   }
-  if(s.querySelector('#l2')){const l2=document.getElementById('l2');l2.innerHTML='';'None for being understood.'.split(' ').forEach((w,k)=>{const sp=document.createElement('span');sp.textContent=w+' ';sp.style.transitionDelay=(900+k*220)+'ms';l2.appendChild(sp)})}
+  if(s.querySelector('#l2')){const l2=document.getElementById('l2');l2.innerHTML='';'we still had to guess what people meant.'.split(' ').forEach((w,k)=>{const sp=document.createElement('span');sp.textContent=w+' ';sp.style.transitionDelay=(900+k*220)+'ms';l2.appendChild(sp)})}
 }
 function show(id){document.getElementById(id).classList.add('show')}
 
