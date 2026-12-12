@@ -266,6 +266,30 @@ h2{font-size:56px;line-height:1.08;letter-spacing:-.02em;font-weight:800;margin:
 .op{font-size:30px;font-weight:700;color:var(--peri)}
 .csrc{font-size:15px;color:var(--grey);margin-top:10px}
 .cnote{margin-top:18px;font-size:18px;line-height:1.55;color:#3A4066}
+.mk2{flex:1;display:grid;grid-template-columns:560px 1fr;gap:56px;align-items:center}
+.rings{position:relative;width:540px;height:540px}
+.rg{position:absolute;left:50%;bottom:0;border-radius:50%;transform:translateX(-50%) scale(.3);opacity:0;transition:transform 1s var(--ease),opacity .6s;display:flex;justify-content:center}
+.rg span{font-size:18px;font-weight:800;letter-spacing:.18em}
+.rg.t{width:540px;height:540px;background:radial-gradient(circle at 50% 30%,#F6F7FD,#E3E6F8);border:2px solid #D3D7F0;padding-top:46px;color:var(--grey)}
+.rg.s{width:350px;height:350px;background:radial-gradient(circle at 50% 30%,#9DA2FF,var(--peri));padding-top:40px;color:#fff;box-shadow:0 20px 50px rgba(124,131,253,.35)}
+.rg.o{width:170px;height:170px;background:radial-gradient(circle at 50% 30%,#FF8C7F,var(--coral));align-items:center;color:#fff;box-shadow:0 16px 40px rgba(255,107,91,.45);z-index:2}
+.active .rg{transform:translateX(-50%) scale(1);opacity:1}
+.active .rg.t{transition-delay:.2s}.active .rg.s{transition-delay:.5s}.active .rg.o{transition-delay:.8s}
+.pulse2{position:absolute;left:50%;bottom:0;width:170px;height:170px;border-radius:50%;transform:translateX(-50%);border:3px solid var(--coral);opacity:0}
+.active .pulse2{animation:ring 2.4s ease-out 1.6s infinite}
+@keyframes ring{0%{opacity:.8;transform:translateX(-50%) scale(1)}100%{opacity:0;transform:translateX(-50%) scale(1.6)}}
+.mcards{display:flex;flex-direction:column;gap:20px}
+.mcard{position:relative;display:flex;align-items:center;gap:26px;background:var(--lav);border-radius:20px;padding:26px 30px}
+.mic{width:72px;height:72px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none}
+.mic svg{width:34px;height:34px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.mcard.tam .mic{background:var(--ink)}.mcard.sam .mic{background:var(--peri)}.mcard.som .mic{background:var(--coral)}
+.mlab{font-size:15px;letter-spacing:.16em;text-transform:uppercase;font-weight:700;color:var(--grey)}
+.mval{font-size:76px;font-weight:800;letter-spacing:-.03em;line-height:1.05}
+.mcard.sam .mval{color:var(--peri)}.mcard.som .mval{color:var(--coral)}
+.mcard.som{background:#fff;border:2px solid var(--coral);box-shadow:0 18px 40px rgba(255,107,91,.18)}
+.start{position:absolute;right:26px;top:50%;transform:translateY(-50%);background:var(--coral);color:#fff;font-weight:700;font-size:16px;letter-spacing:.08em;text-transform:uppercase;padding:10px 16px;border-radius:999px}
+.active .start{animation:nudge 2.4s ease-in-out 2s infinite}
+@keyframes nudge{50%{transform:translateY(-50%) translateX(-6px)}}
 /* ---------- business ---------- */
 .biz{display:grid;grid-template-columns:1fr 1.25fr;gap:30px;flex:1;margin-bottom:24px}
 .wd{background:var(--ink);color:#fff;border-radius:20px;padding:40px;display:flex;flex-direction:column}
@@ -422,16 +446,17 @@ body.present #exitp{display:block}
 </section>
 
 <!-- 11 -->
-<section class="slide light" data-title="Backup: market" data-notes="Big numbers only. The full calculation is on the last slide, How we calculated the numbers.">
+<section class="slide light" data-title="Backup: market" data-notes="Big numbers only: a 41 billion euro market worldwide, 3.7 billion in the EU, and we start with WorldDirect's customers, 2.9 million a year. The full calculation is on the last slide.">
   <div class="top"><div class="brand"><div class="mini"><i></i><i></i></div>Common Ground</div><span>Backup · The opportunity</span></div>
-  <h2 class="r" style="margin-bottom:10px">A €41bn market. We start with WorldDirect</h2>
-  <div class="mkt">
-    <div class="nest"><div class="t">TAM</div><div class="s">SAM</div><div class="o">SOM</div></div>
-    <div>
-      <div class="mrow big r" style="--d:400"><div class="lab">TAM · WORLDWIDE</div><div class="v">€41bn</div></div>
-      <div class="mrow big r" style="--d:800"><div class="lab">SAM · EUROPEAN UNION</div><div class="v peri">€3.7bn</div></div>
-      <div class="mrow big r" style="--d:1200"><div class="lab">SOM · WORLDDIRECT FIRST</div><div class="v coral">€2.9m</div></div>
+  <h2 class="r" style="margin-bottom:6px">A €41bn market. We start with WorldDirect</h2>
+  <div class="mk2">
+    <div class="rings">
+      <div class="rg t"><span>TAM</span></div>
+      <div class="rg s"><span>SAM</span></div>
+      <div class="rg o"><span>SOM</span></div>
+      <div class="pulse2"></div>
     </div>
+    <div class="mcards"><div class="mcard tam r rt" style="--d:500"><div class="mic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg></div><div class="mtx"><div class="mlab">TAM · Worldwide</div><div class="mval">€<span class="count" data-to="41" data-dec="0">0</span>bn</div></div></div><div class="mcard sam r rt" style="--d:850"><div class="mic"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V10M19 21V10M9.7 21V10M14.3 21V10M2 10l10-6 10 6"/></svg></div><div class="mtx"><div class="mlab">SAM · European Union</div><div class="mval">€<span class="count" data-to="3.7" data-dec="1">0</span>bn</div></div></div><div class="mcard som r rt" style="--d:1200"><div class="mic"><svg viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg></div><div class="mtx"><div class="mlab">SOM · WorldDirect customers</div><div class="mval">€<span class="count" data-to="2.9" data-dec="1">0</span>m</div></div><div class="start">We start here</div></div></div>
   </div>
   <div class="foot"><span>Talk to the Future · WorldDirect challenge</span><span class="pg"></span></div>
 </section>
