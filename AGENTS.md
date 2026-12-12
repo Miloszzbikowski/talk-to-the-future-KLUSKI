@@ -31,7 +31,7 @@ Team of 4. All code, comments, commits, docs and UI copy are in English.
 > The repo was scaffolded before kick-off for a voice-agent ticket idea. That idea is dropped. Reuse its stack (ElevenLabs, n8n, Supabase, React) only where "Our idea" needs it.
 
 ## Our idea (agreed by the team on 12 Dec, before 12:30)
-Working name: **Context Giver** (placeholder, not final).
+Name: TBD (no name chosen yet).
 
 ### Problem (2026)
 How might we close the gap between what is said and what is meant, across cultures, departments and expertise?
@@ -70,14 +70,14 @@ Pitch hook: "Same words. Different meanings." Point out that the adaptation work
 | Connect button and context handshake | "View original" toggle per line | Generations, more disabilities, sign language, more than two people |
 | Video-call screen with automatic end-of-speech detection (no press-to-talk), speech to text | Calendar follow-up created from the receipt | Email and chat as output formats |
 | One LLM step per utterance: adapted line per listener, "not said" note, grey literal line | | Agent answers simple requests by itself (for example sends a PDF) |
-| Adapted line shown as text and spoken in a distinct voice per persona | | Phone calls |
+| Adapted line shown as text and spoken in the speaker's own cloned voice (ElevenLabs voice cloning of each team member, with their consent) | | Phone calls |
 
 ### Guardrails (say them in the pitch)
 - The original words are always visible next to the adapted version.
 - Numbers, dates, prices and commitments are never changed by the agent.
 - Context comes from the person's own profile and history, never from stereotypes. A disability such as autism is only on a card if the person chose to add it, and they decide who sees it.
 - No emotion recognition: the EU AI Act bans inferring employees' emotions at work (Art. 5(1)(f)). A mood or status is only what the person sets themselves.
-- Everyone is told the conversation is AI-assisted (AI Act Art. 50). Data stays in the EU (WorldDirect selling point).
+- Everyone is told the conversation is AI-assisted (AI Act Art. 50). The adapted audio is a synthetic copy of the speaker's voice, so it is labelled as AI-generated (Art. 50(4)) and only cloned with the person's consent. Data stays in the EU (WorldDirect selling point).
 - Input does not have to be voice: typing works too, so people who do not speak are not excluded.
 
 ### Competitors (checked 12 Dec 2026)
@@ -93,9 +93,10 @@ Decided by the team on 12 Dec (12:30):
 - Demo: two people; it shows a national difference (agreeing a deadline), an expertise gap (IT to sales) and autism.
 - Format: like a video call, with no press-to-talk. Speech end is detected automatically.
 - Email is not in the demo; roadmap only.
+- Voice: the listener hears the adapted line in the speaker's own voice (cloned with ElevenLabs from each team member, with consent), not a generic voice.
 
 Still open (defaults apply):
-- Name: "Context Giver" is a placeholder.
+- Name: none yet.
 - Roles and owners.
 - Video: real webcam tiles or avatars. Default: local webcam tiles if they work quickly, otherwise avatars. No video is sent between computers; only text and audio results go through Supabase.
 - Speech end detection: default is a simple silence detector in the browser that sends each finished utterance to speech to text. Use real-time streaming only if it works within an hour.
@@ -137,7 +138,7 @@ Key question for the jury: is this an idea that could make us wonder in 2036 why
 - Respect its labels: [PROJECTION], [INFERENCE], [GAP], [MEDIA], [VENDOR].
 
 ## Stack
-- Speech: ElevenLabs speech to text (input) and text to speech (one distinct voice per persona). ElevenLabs Agents only if we need a conversational agent; the demo does not.
+- Speech: ElevenLabs speech to text (input) and text to speech in each speaker's own cloned voice (record a short sample of each team member early; fallback: one distinct stock voice per persona). ElevenLabs Agents only if we need a conversational agent; the demo does not.
 - Adaptation: one LLM call per utterance, with the speaker's and each listener's context card in the prompt. It runs in an n8n webhook or in the app; keep the prompt as a text file in `agent/`.
 - Automation and actions: n8n Cloud, optional (for example the calendar follow-up).
 - Data store: Supabase (Postgres), project `dzqzmgcoyzonfjdfjkmh` in an EU region (Ireland, eu-west-1), table `public.tickets`. Schema is already applied and seeded with 3 sample rows.
