@@ -18,9 +18,24 @@ export const PEOPLE: Record<PersonId, Person> = {
   sifiso: { id: 'sifiso', name: 'Sifiso', agentName: "Sifiso's agent", voiceId: voiceLines.voices.sifiso.voice_id },
 }
 
+// Agent-to-agent protocol message types (see pitch/architecture.md)
+export type PacketType = 'card' | 'handshake' | 'envelope' | 'ask' | 'answer' | 'verify'
 export interface Packet {
   from: PersonId
+  type: PacketType
   text: string
+}
+
+// Sent when ContextGiver is switched on: owner context loaded, cards exchanged, setting agreed.
+export const HANDSHAKE: Packet[] = [
+  { from: 'milosz', type: 'card', text: 'IT · technical · literal & explicit · autistic (shared with consent)' },
+  { from: 'sifiso', type: 'card', text: 'Customer service · non-technical · South African English · expressive' },
+  { from: 'milosz', type: 'handshake', text: 'Consent ✓ · setting: incident call · data stays in the EU' },
+]
+
+export const OWNER_CONTEXT: Record<PersonId, string[]> = {
+  milosz: ['Culture: Polish, direct', 'Expertise: IT, very technical', 'Personal: autistic, literal (consented)', 'Wants: exact times, no idioms'],
+  sifiso: ['Culture: South African English', 'Expertise: customer service', 'Personal: casual, expressive', 'Wants: friendly, no jargon'],
 }
 
 export interface Step {
@@ -66,10 +81,12 @@ export const STEPS: Step[] = [
     match: 'memory leak need rollback before',
     thinking: ['Transcribing', 'Jargon found: "memory leak", "rollback"', 'Decision needed from Sifiso', 'Deadline kept: 14:00'],
     packets: [
-      { from: 'milosz', text: 'Intent: asks Sifiso to approve a rollback' },
-      { from: 'milosz', text: 'Deadline: 14:00 (exact, do not change)' },
-      { from: 'milosz', text: 'Shared with consent: neurodivergent, short replies' },
-      { from: 'sifiso', text: 'Listener: non-technical, plain words, warm tone' },
+      { from: 'milosz', type: 'envelope', text: 'Intent: fix found, needs a rollback · 🔒 14:00' },
+      { from: 'sifiso', type: 'ask', text: 'Is this information, or does Sifiso have to decide?' },
+      { from: 'milosz', type: 'answer', text: 'A decision: yes or no to the rollback' },
+      { from: 'sifiso', type: 'ask', text: 'His reply is very short. May I explain why?' },
+      { from: 'milosz', type: 'answer', text: 'Yes, owner consented: neurodivergent' },
+      { from: 'sifiso', type: 'verify', text: 'Plain words, 14:00 → "2 pm" unchanged ✓' },
     ],
     output: { to: 'sifiso', kind: 'text', text: "Milosz found the problem and needs to restore the old version by 2 pm. Do you approve? Milosz is neurodivergent, so short answers aren't rude." },
   },
@@ -79,9 +96,10 @@ export const STEPS: Step[] = [
     match: 'lekker go for it star',
     thinking: ['Transcribing', '"lekker" = great', '"you\'re a star" = sincere praise', 'Answer: yes, approved'],
     packets: [
-      { from: 'sifiso', text: 'Decision: rollback approved' },
-      { from: 'sifiso', text: 'Tone: sincere praise, not irony' },
-      { from: 'milosz', text: 'Listener: literal, explicit, no idioms' },
+      { from: 'sifiso', type: 'envelope', text: 'Decision: rollback approved' },
+      { from: 'milosz', type: 'ask', text: '"You\'re a star": literal or praise? Ironic?' },
+      { from: 'sifiso', type: 'answer', text: 'Sincere praise. Owner is expressive' },
+      { from: 'milosz', type: 'verify', text: 'Literal wording, no idioms ✓' },
     ],
     output: { to: 'milosz', kind: 'text', text: 'Sifiso approves the rollback and is happy with your work.' },
   },
@@ -99,9 +117,10 @@ export const STEPS: Step[] = [
     lang: 'pl-PL',
     thinking: ['Transcribing Polish', '"zapycha pamięć" → overloaded the server', 'Speaking as Miłosz, in his voice'],
     packets: [
-      { from: 'milosz', text: 'Polish → English, first person' },
-      { from: 'milosz', text: 'Cause: new shop version overloads server memory' },
-      { from: 'sifiso', text: 'Listener: plain words, no jargon' },
+      { from: 'milosz', type: 'envelope', text: 'Polish · 🔒 10 minutes · cause: new shop version' },
+      { from: 'sifiso', type: 'ask', text: '"zapycha pamięć" in non-technical words?' },
+      { from: 'milosz', type: 'answer', text: 'It uses up the server memory → overloaded' },
+      { from: 'sifiso', type: 'verify', text: 'English, first person, his voice ✓' },
     ],
     output: { to: 'sifiso', kind: 'voice', text: 'It takes about 10 minutes. The new shop version overloaded the server.' },
   },
@@ -111,8 +130,10 @@ export const STEPS: Step[] = [
     match: 'can you inform customers before',
     thinking: ['Transcribing', 'Request: inform customers', 'Time kept: 13:30'],
     packets: [
-      { from: 'milosz', text: 'Request + deadline 13:30 (exact)' },
-      { from: 'sifiso', text: 'Listener prefers a softer, relationship-first ask' },
+      { from: 'milosz', type: 'envelope', text: 'Request: inform customers · 🔒 13:30' },
+      { from: 'sifiso', type: 'ask', text: 'Hard deadline? Sifiso prefers a softer ask' },
+      { from: 'milosz', type: 'answer', text: 'Hard. Soften the tone, keep the time' },
+      { from: 'sifiso', type: 'verify', text: '13:30 → "half past one" unchanged ✓' },
     ],
     output: { to: 'sifiso', kind: 'voice', text: 'Could you tell the customers before half past one?' },
   },
@@ -122,9 +143,10 @@ export const STEPS: Step[] = [
     match: 'ja no stress message them just now',
     thinking: ['Transcribing', '"Ja" = yes', '"just now" = later → pin agreed time 13:30'],
     packets: [
-      { from: 'sifiso', text: 'Commitment: inform customers' },
-      { from: 'sifiso', text: 'Agreed time: before 13:30' },
-      { from: 'milosz', text: 'Listener: literal, exact times' },
+      { from: 'sifiso', type: 'envelope', text: 'Commitment: message the customers, "just now"' },
+      { from: 'milosz', type: 'ask', text: '"Just now" = when exactly? Miłosz needs a time' },
+      { from: 'sifiso', type: 'answer', text: 'Later, within the agreed 13:30 deadline' },
+      { from: 'milosz', type: 'verify', text: 'Exact time 13:30, literal ✓' },
     ],
     output: { to: 'milosz', kind: 'voice', text: 'Yes. I will inform the customers before 13:30.' },
   },

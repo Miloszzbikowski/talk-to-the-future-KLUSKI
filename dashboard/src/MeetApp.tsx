@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { STEPS, PEOPLE, type Mode, type PersonId, type Packet } from './meetScript'
+import { STEPS, PEOPLE, HANDSHAKE, OWNER_CONTEXT, type Mode, type PersonId, type Packet, type PacketType } from './meetScript'
 import voiceLines from './voice-lines.json'
 import { shouldFire } from './matcher'
 import { useSplitCamera } from './camera'
 
 const params = new URLSearchParams(location.search)
 const LANG = params.get('lang') ?? 'en-US'
-const PROCESS_MS = Number(params.get('ms') ?? 900) // how long the agents "work" before delivering
+const PACKET_MS = Number(params.get('ms') ?? 420) // time between agent-to-agent messages
 const LEFT: PersonId = 'milosz'
 const RIGHT: PersonId = 'sifiso'
 const other = (p: PersonId): PersonId => (p === 'milosz' ? 'sifiso' : 'milosz')
@@ -26,6 +26,8 @@ export default function MeetApp() {
     milosz: { lines: [], shown: 0 }, sifiso: { lines: [], shown: 0 },
   })
   const [packets, setPackets] = useState<(Packet & { key: string })[]>([])
+  const [stage, setStage] = useState<Stage>('idle')
+  const [showArch, setShowArch] = useState(false)
   const [delivered, setDelivered] = useState<Record<PersonId, Delivered | null>>({ milosz: null, sifiso: null })
   const [hearing, setHearing] = useState<PersonId | null>(null)
   const [heard, setHeard] = useState('')
@@ -130,22 +132,26 @@ export default function MeetApp() {
     if (!agentsOn || (!s.output && !s.thinking)) { goTo(i + 1); return }
 
     setState('processing')
+    const pk = s.packets ?? []
+    const total = Math.max(2, pk.length) * PACKET_MS
     // speaker's agent thinks
     const lines = s.thinking ?? []
     setThinking((t) => ({ ...t, [s.speaker]: { lines, shown: 0 } }))
-    const step = Math.max(80, Math.floor((PROCESS_MS * 0.8) / Math.max(1, lines.length)))
-    lines.forEach((_, k) => later(step * (k + 1), () => setThinking((t) => ({ ...t, [s.speaker]: { lines, shown: k + 1 } }))))
-    // agents exchange
-    ;(s.packets ?? []).forEach((p, k) => later(150 + k * Math.floor(PROCESS_MS / Math.max(2, (s.packets ?? []).length + 1)), () =>
-      setPackets((ps) => [...ps.slice(-7), { ...p, key: `${s.id}-${k}` }]),
-    ))
-    if (!s.output) { later(PROCESS_MS * 0.6, () => goTo(i + 1, { keepScreen: true })); return }
+    setStage('envelope')
+    lines.forEach((_, k) => later(Math.floor(((k + 1) * total * 0.7) / lines.length), () => setThinking((t) => ({ ...t, [s.speaker]: { lines, shown: k + 1 } }))))
+    // agents exchange: envelope, clarification loop, verification
+    pk.forEach((p, k) => later(120 + k * PACKET_MS, () => {
+      setStage(STAGE_OF[p.type])
+      setPackets((ps) => [...ps.slice(-9), { ...p, key: `${s.id}-${k}` }])
+    }))
+    if (!s.output) { later(total * 0.6, () => goTo(i + 1, { keepScreen: true })); return }
     const out = s.output
-    later(PROCESS_MS, () => {
+    later(120 + total + 150, () => {
       setState('delivering')
+      setStage('deliver')
       setDelivered((d) => ({ ...d, [out.to]: { kind: out.kind, text: out.text, key: s.id } }))
       if (out.kind === 'voice') playVoice(s.id, out.text, out.to, () => goTo(i + 1, { keepScreen: true }))
-      else later(300, () => goTo(i + 1, { keepScreen: true }))
+      else later(400, () => goTo(i + 1, { keepScreen: true }))
     })
   }, [goTo, playVoice, stopListening])
   const fireRef = useRef(fire)
@@ -179,10 +185,29 @@ export default function MeetApp() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
+  // Switching ContextGiver on: each agent loads its owner's context, then the agents shake hands.
+  const prevMode = useRef<Mode>('off')
+  useEffect(() => {
+    const was = prevMode.current
+    prevMode.current = mode
+    if (was !== 'off' || mode === 'off') return
+    setStage('context')
+    for (const id of ['milosz', 'sifiso'] as PersonId[]) {
+      const lines = OWNER_CONTEXT[id]
+      setThinking((t) => ({ ...t, [id]: { lines, shown: 0 } }))
+      lines.forEach((_, k) => window.setTimeout(() => setThinking((t) => ({ ...t, [id]: { lines, shown: k + 1 } })), 250 + k * 220))
+    }
+    HANDSHAKE.forEach((p, k) => window.setTimeout(() => {
+      setStage(STAGE_OF[p.type])
+      setPackets((ps) => [...ps.slice(-9), { ...p, key: `hs-${k}-${Date.now()}` }])
+    }, 900 + k * 380))
+  }, [mode])
+
   const reset = useCallback(() => {
     setMode('off')
     setCaptions({ milosz: '', sifiso: '' })
     setPackets([])
+    setStage('idle')
     setDelivered({ milosz: null, sifiso: null })
     setThinking({ milosz: { lines: [], shown: 0 }, sifiso: { lines: [], shown: 0 } })
     goTo(0)
@@ -196,6 +221,7 @@ export default function MeetApp() {
         else if (state !== 'done') goTo(step + 1, { keepScreen: true })
       } else if (['ArrowLeft', 'PageUp'].includes(e.code)) goTo(Math.max(0, step - (state === 'listening' ? 1 : 0)))
       else if (e.key === 'r' || e.key === 'R') reset()
+      else if (e.key === 'a' || e.key === 'A') setShowArch((v) => !v)
       else if (e.key === 'd' || e.key === 'D') setDebug((d) => !d)
       else if (e.key === 'c' || e.key === 'C') setCamOn((c) => !c)
       else if (e.key === 't' || e.key === 'T') setMode((m) => (m === 'off' ? 'text' : m === 'text' ? 'voice' : 'off'))
@@ -224,11 +250,11 @@ export default function MeetApp() {
         </div>
       </div>
 
-      <div className={`grid min-h-0 flex-1 gap-3 p-4 transition-all duration-700 ${on ? 'grid-cols-[1fr_360px_1fr]' : 'grid-cols-[1fr_0px_1fr]'}`}>
+      <div className={`grid min-h-0 flex-1 gap-3 p-4 transition-all duration-700 ${on ? 'grid-cols-[1fr_430px_1fr]' : 'grid-cols-[1fr_0px_1fr]'}`}>
         <Tile id={LEFT} canvas={cam.left} camOn={camOn && cam.status === 'on'} speaking={speaking === LEFT}
           caption={captions[LEFT]} agentsOn={on} thinking={thinking[LEFT]} delivered={delivered[LEFT]}
           hearing={hearing === LEFT} processing={state === 'processing' && s.speaker === LEFT} mode={mode} />
-        <Exchange on={on} packets={packets} busy={state === 'processing'} />
+        <Exchange on={on} packets={packets} busy={state === 'processing'} stage={stage} />
         <Tile id={RIGHT} canvas={cam.right} camOn={camOn && cam.status === 'on'} speaking={speaking === RIGHT}
           caption={captions[RIGHT]} agentsOn={on} thinking={thinking[RIGHT]} delivered={delivered[RIGHT]}
           hearing={hearing === RIGHT} processing={state === 'processing' && s.speaker === RIGHT} mode={mode} />
@@ -238,13 +264,14 @@ export default function MeetApp() {
         onToggle={() => setMode((m) => (m === 'off' ? 'text' : 'off'))}
         onMode={setMode} onMic={() => setMicOn((v) => !v)} onCam={() => setCamOn((v) => !v)} />
 
+      {showArch && <Architecture onClose={() => setShowArch(false)} />}
       {debug && (
         <div className="absolute bottom-24 left-4 max-w-xl rounded bg-black/80 p-3 font-mono text-xs text-slate-300">
           <div>step {step + 1}/{STEPS.length} [{s.part}] {state} · lang {s.lang ?? LANG} · cam {cam.status} faces {cam.faces}</div>
           <div>expect: {s.said}</div>
           <div>heard: {heard || '…'}</div>
           {micError && <div className="text-rose-400">{micError}</div>}
-          <div className="text-slate-500">Space/→ next · ← back · T ContextGiver mode · M mic · C camera · R reset · D debug</div>
+          <div className="text-slate-500">Space/→ next · ← back · T ContextGiver mode · A architecture · M mic · C camera · R reset · D debug</div>
         </div>
       )}
       {!debug && micError && <div className="absolute bottom-24 left-4 rounded bg-rose-900/80 px-3 py-2 text-xs">{micError}</div>}
@@ -268,7 +295,7 @@ function Tile(props: {
   const p = PEOPLE[props.id]
   const accent = props.id === 'milosz' ? 'from-sky-400 to-indigo-500' : 'from-amber-400 to-orange-500'
   return (
-    <div className={`relative min-h-0 overflow-hidden rounded-2xl bg-[#3c4043] transition ${props.speaking ? 'ring-4 ring-sky-400/80' : ''}`}>
+    <div className={`relative min-h-0 overflow-hidden rounded-2xl bg-[#3c4043] transition-all duration-300 ${props.speaking ? 'ring-4 ring-sky-400/80' : ''} ${props.hearing ? 'ring-4 ring-emerald-400/80 animate-[glow_1.4s_ease-in-out_infinite]' : ''}`}>
       <canvas ref={props.canvas} className={`absolute inset-0 h-full w-full ${props.camOn ? '' : 'invisible'}`} />
       {!props.camOn && (
         <div className="absolute inset-0 flex items-center justify-center">
@@ -280,7 +307,7 @@ function Tile(props: {
 
       {/* agent */}
       {props.agentsOn && (
-        <div className="absolute right-4 top-14 w-72 animate-[fadein_.5s_ease] rounded-xl border border-white/10 bg-black/60 p-3 text-xs backdrop-blur">
+        <div className="absolute right-4 top-14 w-72 animate-[agentin_.6s_cubic-bezier(.2,.9,.3,1.15)] rounded-xl border border-white/10 bg-black/60 p-3 text-xs backdrop-blur">
           <div className="flex items-center gap-2">
             <span className={`flex h-6 w-6 items-center justify-center rounded-full bg-gradient-to-br ${accent} text-[10px] font-bold`}>AI</span>
             <span className="font-semibold">{p.agentName}</span>
@@ -298,12 +325,12 @@ function Tile(props: {
       {/* what this person receives */}
       {props.agentsOn && props.delivered && (
         props.delivered.kind === 'text' ? (
-          <div key={props.delivered.key} className="absolute bottom-24 left-4 right-4 animate-[slideup_.35s_ease] rounded-xl bg-white p-4 text-slate-900 shadow-2xl">
+          <div key={props.delivered.key} className="absolute bottom-24 left-4 right-4 animate-[slideup_.45s_cubic-bezier(.2,.9,.3,1.15)] rounded-xl bg-white p-4 text-slate-900 shadow-2xl">
             <div className="text-xs font-semibold text-emerald-700">ContextGiver → {p.name}</div>
             <div className="mt-1 text-xl font-medium leading-snug">{props.delivered.text}</div>
           </div>
         ) : (
-          <div key={props.delivered.key} className="absolute bottom-24 left-4 right-4 animate-[slideup_.35s_ease] rounded-xl border border-emerald-400/40 bg-emerald-950/85 p-4 shadow-2xl">
+          <div key={props.delivered.key} className="absolute bottom-24 left-4 right-4 animate-[slideup_.45s_cubic-bezier(.2,.9,.3,1.15)] rounded-xl border border-emerald-400/40 bg-emerald-950/85 p-4 shadow-2xl">
             <div className="flex items-center gap-2 text-xs font-semibold text-emerald-300">
               {props.hearing ? '🔊' : '✓'} {p.name} hears {PEOPLE[other(props.id)].name}, in {PEOPLE[other(props.id)].name}'s voice
             </div>
@@ -324,26 +351,95 @@ function Tile(props: {
   )
 }
 
-function Exchange({ on, packets, busy }: { on: boolean; packets: (Packet & { key: string })[]; busy: boolean }) {
+type Stage = 'idle' | 'context' | 'handshake' | 'envelope' | 'clarify' | 'verify' | 'deliver'
+const STAGES: { id: Stage; label: string }[] = [
+  { id: 'context', label: 'Context' },
+  { id: 'handshake', label: 'Handshake' },
+  { id: 'envelope', label: 'Intent' },
+  { id: 'clarify', label: 'Clarify' },
+  { id: 'verify', label: 'Verify' },
+  { id: 'deliver', label: 'Deliver' },
+]
+const STAGE_OF: Record<PacketType, Stage> = { card: 'handshake', handshake: 'handshake', envelope: 'envelope', ask: 'clarify', answer: 'clarify', verify: 'verify' }
+const TAG: Record<PacketType, { label: string; cls: string }> = {
+  card: { label: 'CONTEXT CARD', cls: 'bg-violet-400/20 text-violet-200' },
+  handshake: { label: 'HANDSHAKE', cls: 'bg-violet-400/20 text-violet-200' },
+  envelope: { label: 'MESSAGE + INTENT', cls: 'bg-slate-400/20 text-slate-200' },
+  ask: { label: 'ASKS', cls: 'bg-amber-300/20 text-amber-100' },
+  answer: { label: 'ANSWERS', cls: 'bg-sky-300/20 text-sky-100' },
+  verify: { label: 'VERIFIED', cls: 'bg-emerald-400/20 text-emerald-200' },
+}
+
+function Exchange({ on, packets, busy, stage }: { on: boolean; packets: (Packet & { key: string })[]; busy: boolean; stage: Stage }) {
+  const last = packets[packets.length - 1]
+  const stageIdx = STAGES.findIndex((st) => st.id === stage)
   return (
-    <div className={`flex min-h-0 flex-col overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-b from-slate-900 to-slate-950 transition-opacity duration-700 ${on ? 'opacity-100' : 'opacity-0'}`}>
-      <div className="flex items-center justify-between border-b border-white/10 px-4 py-3 text-xs">
-        <span className="font-semibold text-sky-300">Miłosz's agent</span>
-        <span className={`h-2 w-2 rounded-full ${busy ? 'animate-ping bg-emerald-400' : 'bg-emerald-600'}`} />
-        <span className="font-semibold text-amber-300">Sifiso's agent</span>
+    <div className={`flex min-h-0 flex-col overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-b from-slate-900 to-slate-950 transition-all duration-700 ${on ? 'scale-100 opacity-100' : 'scale-95 opacity-0'}`}>
+      <div className="flex items-center justify-between px-4 pt-3 text-xs">
+        <span className="flex items-center gap-2 font-semibold text-sky-300"><span className="h-2 w-2 rounded-full bg-sky-400" />Miłosz's agent</span>
+        <span className="font-semibold text-amber-300 flex items-center gap-2">Sifiso's agent<span className="h-2 w-2 rounded-full bg-amber-400" /></span>
       </div>
-      <div className="px-4 pt-3 text-center text-[11px] uppercase tracking-widest text-slate-500">Context handshake ✓ · agents exchange</div>
-      <div className="flex min-h-0 flex-1 flex-col justify-end gap-2 overflow-hidden p-4">
+      {/* the wire between the two agents, with the latest message travelling along it */}
+      <div className="relative mx-4 mt-3 h-1 rounded-full bg-white/10">
+        {last && (
+          <span key={last.key}
+            className={`absolute -top-1 h-3 w-3 rounded-full shadow-[0_0_12px_4px] ${last.from === 'milosz' ? 'bg-sky-300 shadow-sky-400/70 animate-[wire-lr_.5s_ease-in-out_forwards]' : 'bg-amber-300 shadow-amber-400/70 animate-[wire-rl_.5s_ease-in-out_forwards]'}`} />
+        )}
+        {busy && <span className="absolute inset-0 animate-pulse rounded-full bg-emerald-400/20" />}
+      </div>
+      <div className="mt-3 flex justify-between gap-1 px-3">
+        {STAGES.map((st, k) => (
+          <span key={st.id} className={`flex-1 whitespace-nowrap rounded-full px-1 py-1 text-center text-[9px] font-semibold uppercase tracking-wide transition-all duration-300 ${k === stageIdx ? 'scale-105 bg-emerald-400 text-slate-950 shadow-lg shadow-emerald-500/30' : k < stageIdx ? 'bg-emerald-400/15 text-emerald-300' : 'bg-white/5 text-slate-500'}`}>
+            {st.label}
+          </span>
+        ))}
+      </div>
+      <div className="flex min-h-0 flex-1 flex-col justify-end gap-2 overflow-hidden p-4 [mask-image:linear-gradient(to_bottom,transparent,black_25%)]">
         {packets.map((p) => {
           const fromLeft = p.from === 'milosz'
+          const tag = TAG[p.type]
           return (
-            <div key={p.key} className={`flex ${fromLeft ? 'justify-start animate-[fromleft_.45s_ease]' : 'justify-end animate-[fromright_.45s_ease]'}`}>
-              <div className={`max-w-[85%] rounded-lg px-3 py-2 text-xs leading-snug ${fromLeft ? 'bg-sky-500/15 text-sky-100 ring-1 ring-sky-400/30' : 'bg-amber-500/15 text-amber-100 ring-1 ring-amber-400/30'}`}>
-                <span className="mr-1 opacity-60">{fromLeft ? '→' : '←'}</span>{p.text}
+            <div key={p.key} className={`flex ${fromLeft ? 'justify-start animate-[fromleft_.45s_cubic-bezier(.2,.9,.3,1.2)]' : 'justify-end animate-[fromright_.45s_cubic-bezier(.2,.9,.3,1.2)]'}`}>
+              <div className={`max-w-[88%] rounded-xl px-3 py-2 text-xs leading-snug shadow-lg ${fromLeft ? 'rounded-bl-sm bg-sky-500/15 text-sky-50 ring-1 ring-sky-400/30' : 'rounded-br-sm bg-amber-500/15 text-amber-50 ring-1 ring-amber-400/30'}`}>
+                <span className={`mb-1 inline-block rounded px-1.5 py-0.5 text-[9px] font-bold tracking-wider ${tag.cls}`}>{tag.label}</span>
+                <div>{p.text}</div>
               </div>
             </div>
           )
         })}
+      </div>
+      <div className="border-t border-white/10 px-4 py-2 text-center text-[10px] text-slate-500">Adapts the form, never the content · 🔒 numbers, times and commitments locked</div>
+    </div>
+  )
+}
+
+function Architecture({ onClose }: { onClose: () => void }) {
+  const box = 'rounded-xl border border-white/15 bg-slate-900/90 p-4'
+  return (
+    <div onClick={onClose} className="absolute inset-0 z-20 flex animate-[fadein_.3s_ease] items-center justify-center bg-black/80 p-8 backdrop-blur">
+      <div className="w-full max-w-6xl text-sm text-slate-200">
+        <h2 className="mb-6 text-center text-2xl font-semibold text-white">How ContextGiver agents work</h2>
+        <div className="grid grid-cols-[1fr_1.4fr_1fr] items-stretch gap-4">
+          {(['milosz', 'sifiso'] as PersonId[]).map((id, col) => (
+            <div key={id} className={`${box} ${col === 1 ? 'order-3' : 'order-1'}`}>
+              <div className={`font-semibold ${id === 'milosz' ? 'text-sky-300' : 'text-amber-300'}`}>{PEOPLE[id].agentName}</div>
+              <div className="mt-1 text-xs text-slate-400">Owner context (set by {PEOPLE[id].name}, learns from use)</div>
+              <ul className="mt-3 space-y-1 text-xs">{OWNER_CONTEXT[id].map((l) => <li key={l}>• {l}</li>)}</ul>
+              <div className="mt-3 rounded-lg bg-white/5 p-2 text-xs text-slate-400">Shares only what the owner allows. Hears the owner live (speech to text), speaks to the owner in the form they need.</div>
+            </div>
+          ))}
+          <div className={`${box} order-2`}>
+            <div className="font-semibold text-emerald-300">Agent-to-agent protocol</div>
+            <ol className="mt-3 space-y-2 text-xs">
+              <li><b className="text-violet-200">1 Handshake</b> · both owners consent, agents swap context cards, agree the setting</li>
+              <li><b className="text-slate-100">2 Message + intent</b> · speaker's agent sends what was said, the intent and 🔒 locked facts (numbers, times, commitments)</li>
+              <li><b className="text-amber-100">3 Clarify loop</b> · listener's agent asks until the meaning is clear; the speaker's agent answers from its owner's context, or asks its owner</li>
+              <li><b className="text-emerald-200">4 Verify</b> · locked facts unchanged, only form adapted</li>
+              <li><b className="text-white">5 Deliver</b> · as text (message window) or in the speaker's own voice, in the listener's language</li>
+            </ol>
+          </div>
+        </div>
+        <p className="mt-6 text-center text-xs text-slate-400">No emotion recognition · nothing inferred from nationality · AI-assisted and AI voices labelled · data stays in the EU</p>
       </div>
     </div>
   )
