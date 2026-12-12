@@ -27,7 +27,7 @@ Team of 4. All code, comments, commits, docs and UI copy are in English.
 ## Challenge: Communication 2036
 - Problem statement from WorldDirect: find an everyday communication problem of 2026 (complicated, inefficient, frustrating or unnecessary), imagine how we communicate in 2036, and show a solution for 2036 with a technical proof of concept. Examples they name: typing messages, writing emails, missed calls, meetings just to exchange information, switching between apps and channels, fax.
 - Constraints: none on medium (speech, text, video, gestures, thoughts, something new), who talks (human-human, human-machine, machine-machine) or context (professional, personal).
-- Our 2026 problem: TODO
+- Our 2026 problem (team decision): How might we close the gap between what is said and what is meant, across cultures, across expertise and across generations?
 - Our 2036 vision and one-sentence solution: TODO
 - Demo scenario (the exact flow we show inside the 3-minute pitch): TODO
 - Note: the stack, data contract and voice-agent rules below were written before the challenge was known, for a B2B voice intake agent. Treat them as one possible option, not the plan, until the team picks an idea.
