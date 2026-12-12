@@ -195,7 +195,7 @@ export default function MeetApp() {
       const i = stepRef.current
       const lang = STEPS[i].lang ?? LANG
       const cands: number[] = []
-      for (let j = i; j < Math.min(STEPS.length, i + 3); j++) if ((STEPS[j].lang ?? LANG) === lang) cands.push(j)
+      for (let j = i; j < Math.min(STEPS.length, i + 3); j++) if ((STEPS[j].lang ?? LANG) === lang && STEPS[j].part === STEPS[i].part) cands.push(j)
       const score = (j: number) => Math.max(...variants.map((v) => match(v, STEPS[j].match ?? STEPS[j].said, STEPS[j].said).score))
       // The caption belongs to the expected speaker unless another line clearly fits better.
       let owner = i
@@ -282,6 +282,7 @@ export default function MeetApp() {
       } else if (['ArrowLeft', 'PageUp'].includes(e.code)) goTo(Math.max(0, step - (state === 'listening' ? 1 : 0)))
       else if (e.key === 'r' || e.key === 'R') reset()
       else if (e.key === 'a' || e.key === 'A') setShowArch((v) => !v)
+      else if (e.key === 'f' || e.key === 'F') cam.recenter()
       else if (e.key === 'd' || e.key === 'D') setDebug((d) => !d)
       else if (e.key === 'c' || e.key === 'C') setCamOn((c) => !c)
       else if (e.key === 't' || e.key === 'T') turnOn(mode === 'off' ? 'text' : mode === 'text' ? 'voice' : 'off')
@@ -339,7 +340,7 @@ export default function MeetApp() {
           <div>expect: {s.said}</div>
           <div>heard: {heard || '…'}</div>
           {micError && <div className="text-rose-400">{micError}</div>}
-          <div className="text-slate-500">Space/→ next · ← back · T ContextGiver mode · A architecture · M mic · C camera · R reset · D debug</div>
+          <div className="text-slate-500">Space/→ next · ← back · T ContextGiver mode · F re-centre camera · A architecture · M mic · C camera · R reset · D debug</div>
         </div>
       )}
       {joined && !debug && (
