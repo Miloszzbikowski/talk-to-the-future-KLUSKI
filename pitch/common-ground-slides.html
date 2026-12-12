@@ -252,6 +252,20 @@ h2{font-size:56px;line-height:1.08;letter-spacing:-.02em;font-weight:800;margin:
 .mrow .v{font-size:64px;font-weight:800;letter-spacing:-.03em;line-height:1}
 .mrow p{font-size:21px;line-height:1.4;margin:0;align-self:center}
 .foot-note{font-size:15px;color:var(--grey);margin-top:16px}
+.mrow.big{grid-template-columns:1fr;padding:22px 0}
+.mrow.big .v{font-size:84px}
+.calcs{display:flex;flex-direction:column;gap:16px}
+.calc{background:var(--lav);border-radius:16px;padding:18px 26px;display:grid;grid-template-columns:260px 1fr;grid-template-rows:auto auto;column-gap:24px;align-items:center}
+.clab{grid-row:1 / span 2;font-size:15px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--grey)}
+.ceq{display:flex;align-items:center;gap:16px}
+.chip{background:#fff;border-radius:12px;padding:10px 18px;display:flex;flex-direction:column;min-width:200px}
+.chip b{font-size:30px;letter-spacing:-.01em}
+.chip small{font-size:15px;color:var(--grey);margin-top:2px}
+.chip.res{background:var(--ink);color:#fff;min-width:170px}.chip.res small{color:var(--lav2)}
+.chip.res.peri b{color:#A9AEFF}.chip.res.coral b{color:var(--coral)}
+.op{font-size:30px;font-weight:700;color:var(--peri)}
+.csrc{font-size:15px;color:var(--grey);margin-top:10px}
+.cnote{margin-top:18px;font-size:18px;line-height:1.55;color:#3A4066}
 /* ---------- business ---------- */
 .biz{display:grid;grid-template-columns:1fr 1.25fr;gap:30px;flex:1;margin-bottom:24px}
 .wd{background:var(--ink);color:#fff;border-radius:20px;padding:40px;display:flex;flex-direction:column}
@@ -419,16 +433,15 @@ body.present #exitp{display:block}
 </section>
 
 <!-- 11 -->
-<section class="slide light" data-title="Backup: market" data-notes="TAM: 1.14 billion knowledge workers worldwide (Gartner) times 36 euros a year. SAM: 104 million EU workers on business communication tools. SOM: WorldDirect's 80,000+ CCS connections. Price and two shares are our assumptions.">
+<section class="slide light" data-title="Backup: market" data-notes="Big numbers only. The full calculation is on the last slide, How we calculated the numbers.">
   <div class="top"><div class="brand"><div class="mini"><i></i><i></i></div>Common Ground</div><span>Backup · The opportunity</span></div>
   <h2 class="r" style="margin-bottom:10px">A €41bn market. We start with WorldDirect</h2>
   <div class="mkt">
     <div class="nest"><div class="t">TAM</div><div class="s">SAM</div><div class="o">SOM</div></div>
     <div>
-      <div class="mrow r" style="--d:400"><div class="lab">TAM · WORLDWIDE</div><div class="v">€41bn</div><p>1.14 billion knowledge workers × €36 per person a year (€3 a month)</p></div>
-      <div class="mrow r" style="--d:800"><div class="lab">SAM · EUROPEAN UNION</div><div class="v peri">€3.7bn</div><p>104 million EU workers on business communication tools × €36</p></div>
-      <div class="mrow r" style="--d:1200"><div class="lab">SOM · WORLDDIRECT FIRST</div><div class="v coral">€2.9m</div><p>80,000+ business connections on WorldDirect CCS, ready to switch on. Then A1 Group: €10.8m by year 5</p></div>
-      <div class="foot-note r" style="--d:1500">Price of €3 per seat per month, the 50% EU share and the A1 seat count are our assumptions. Sources: Gartner, Eurostat, WorldDirect, A1 Group.</div>
+      <div class="mrow big r" style="--d:400"><div class="lab">TAM · WORLDWIDE</div><div class="v">€41bn</div></div>
+      <div class="mrow big r" style="--d:800"><div class="lab">SAM · EUROPEAN UNION</div><div class="v peri">€3.7bn</div></div>
+      <div class="mrow big r" style="--d:1200"><div class="lab">SOM · WORLDDIRECT FIRST</div><div class="v coral">€2.9m</div></div>
     </div>
   </div>
   <div class="foot"><span>Talk to the Future · WorldDirect challenge</span><span class="pg"></span></div>
@@ -443,6 +456,15 @@ body.present #exitp{display:block}
     <div class="sign r" style="--d:2200"><div><h3>Common Ground</h3><p>Team KLUSKI · Talk to the Future 2026</p></div><div class="venn2"><i></i><i></i></div></div>
   </div>
   <div class="foot"><span>Communication 2036</span><span class="pg"></span></div>
+</section>
+
+<!-- numbers -->
+<section class="slide light" data-title="How we calculated the numbers" data-notes="Reference slide for questions. Market size = people × price. The price of 3 euros per person per month (36 a year) is our assumption for an add-on. The problem figures on slide 3 are verified on the source pages and all come from the US.">
+  <div class="top"><div class="brand"><div class="mini"><i></i><i></i></div>Common Ground</div><span>Backup · The numbers</span></div>
+  <h2 class="r" style="margin-bottom:20px">How we calculated the numbers</h2>
+  <div class="calcs"><div class="calc r" style="--d:200"><div class="clab">TAM · Worldwide</div><div class="ceq"><div class="chip"><b>1.14 billion</b><small>knowledge workers</small></div><span class="op">×</span><div class="chip"><b>€36</b><small>per person a year</small></div><span class="op">=</span><div class="chip res "><b>€41bn</b><small>a year</small></div></div><div class="csrc">Gartner forecast for 2023 (published 2019)</div></div><div class="calc r" style="--d:500"><div class="clab">SAM · European Union</div><div class="ceq"><div class="chip"><b>104 million</b><small>EU workers on business tools</small></div><span class="op">×</span><div class="chip"><b>€36</b><small>per person a year</small></div><span class="op">=</span><div class="chip res peri"><b>€3.7bn</b><small>a year</small></div></div><div class="csrc">208.4m employed in the EU (Eurostat, Q4 2025) × 50% who use business communication tools daily (our assumption)</div></div><div class="calc r" style="--d:800"><div class="clab">SOM · WorldDirect first</div><div class="ceq"><div class="chip"><b>80,000+</b><small>business connections on CCS</small></div><span class="op">×</span><div class="chip"><b>€36</b><small>per person a year</small></div><span class="op">=</span><div class="chip res coral"><b>€2.9m</b><small>a year</small></div></div><div class="csrc">WorldDirect. Next step: A1 Group, about 300,000 business seats by year 5 (our assumption) = €10.8m</div></div></div>
+  <div class="cnote r" style="--d:1200"><b>€36 a year = €3 per person per month</b>, our assumed price for an add-on to existing telephony and collaboration tools.<br>Problem figures (slide 3), verified, all US: Grammarly and The Harris Poll 2022 · Atlassian State of Teams 2025 · Candello 2025.</div>
+  <div class="foot"><span>Talk to the Future · WorldDirect challenge</span><span class="pg"></span></div>
 </section>
 
 </div></div>
