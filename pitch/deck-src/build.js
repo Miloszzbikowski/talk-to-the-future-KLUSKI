@@ -226,6 +226,29 @@ async function icon(Comp, color, size = 256) {
   });
   s.addNotes("We don't sell an app. WorldDirect and A1 sell Common Ground per seat inside business telephony, hosted in the EU. They already carry the calls and sell to the sectors with the worst misunderstandings: healthcare, public sector, finance.");
 
+  // ---------- 8b. Market ----------
+  s = pres.addSlide({ masterName: "LIGHT", sectionTitle: "Pitch" });
+  s.addText("A \u20AC41bn market. We start with WorldDirect", { placeholder: "title" });
+  s.addShape(pres.shapes.OVAL, { x: 0.8, y: 1.65, w: 4.9, h: 4.9, fill: { color: C.background2 }, line: { color: C.accent5, width: 1.5 }, objectName: "TAM circle" });
+  s.addShape(pres.shapes.OVAL, { x: 1.65, y: 3.25, w: 3.2, h: 3.2, fill: { color: C.accent2 }, line: { type: "none" }, objectName: "SAM circle" });
+  s.addShape(pres.shapes.OVAL, { x: 2.45, y: 4.8, w: 1.6, h: 1.6, fill: { color: C.accent1 }, line: { type: "none" }, objectName: "SOM circle" });
+  txt(s, "TAM", { x: 2.25, y: 2.15, w: 2.0, h: 0.4, fontSize: 18, bold: true, color: C.text1, align: "center" });
+  txt(s, "SAM", { x: 2.25, y: 3.65, w: 2.0, h: 0.4, fontSize: 18, bold: true, color: C.background1, align: "center" });
+  txt(s, "SOM", { x: 2.45, y: 5.4, w: 1.6, h: 0.4, fontSize: 18, bold: true, color: C.background1, align: "center" });
+  const mk = [
+    { tag: "TAM  \u00B7  WORLDWIDE", v: "\u20AC41bn", d: "1.14 billion knowledge workers x \u20AC36 a year", col: C.text1 },
+    { tag: "SAM  \u00B7  EUROPEAN UNION", v: "\u20AC3.7bn", d: "104 million EU workers who use business communication tools", col: C.accent2 },
+    { tag: "SOM  \u00B7  WORLDDIRECT FIRST", v: "\u20AC2.9m", d: "80,000+ business connections on WorldDirect CCS, ready to switch on. Then A1 Group: \u20AC10.8m by year 5", col: C.accent1 },
+  ];
+  mk.forEach((m, i) => {
+    const y = 1.65 + i * 1.65;
+    txt(s, m.tag, { x: 6.3, y, w: 6.3, h: 0.3, fontSize: 12, bold: true, color: C.text2, charSpacing: 2 });
+    txt(s, m.v, { x: 6.3, y: y + 0.3, w: 2.4, h: 0.8, fontSize: 40, bold: true, color: m.col, fontFace: THEME.headFontFace });
+    txt(s, m.d, { x: 8.75, y: y + 0.35, w: 3.85, h: 1.1, fontSize: 15, color: C.text1, valign: "top" });
+  });
+  txt(s, "Price of \u20AC3 per seat per month, the 50% EU share and the 300,000 A1 seats are our assumptions. Sources: Gartner, Eurostat, WorldDirect, A1 Group.", { x: 6.3, y: 6.35, w: 6.3, h: 0.5, fontSize: 11, color: C.text2, valign: "top" });
+  s.addNotes("TAM: 1.14 billion knowledge workers worldwide (Gartner) times 36 euros a year is 41 billion euros. SAM: 208 million employed in the EU (Eurostat), half of them on business communication tools (our assumption), is 3.7 billion. SOM: we start with WorldDirect's 80,000+ CCS connections, 2.9 million euros a year, then A1 Group business customers. Cross-check: the world already spends about 140 billion dollars a year on communication tools (IDC, 69.2bn) and translation (Nimdzi, about 72.6bn).");
+
   // ---------- 9. Close ----------
   s = pres.addSlide({ masterName: "DARK", sectionTitle: "Pitch" });
   s.addShape(pres.shapes.OVAL, { x: 9.3, y: 4.3, w: 2.2, h: 2.2, fill: { color: C.accent1, transparency: 35 }, line: { type: "none" }, objectName: "Circle you small" });
@@ -238,19 +261,8 @@ async function icon(Comp, color, size = 256) {
 
   // ---------- Appendix ----------
   pres.addSection({ title: "Backup" });
-  s = pres.addSlide({ masterName: "LIGHT", sectionTitle: "Backup" });
-  s.addText("Backup: market size, honestly", { placeholder: "title" });
   const hdr = (t) => ({ text: t, options: { bold: true, color: C.background1, fill: { color: C.text1 }, fontSize: 15 } });
   const cell = (t, o = {}) => ({ text: t, options: Object.assign({ fontSize: 15, color: C.text1 }, o) });
-  s.addTable([
-    [hdr("Layer"), hdr("Figure"), hdr("Label")],
-    [cell("Cost of misunderstanding", { bold: true }), cell("USD 1.2 trillion a year in US businesses alone (Grammarly and Harris Poll, 2022)"), cell("Vendor, modelled")],
-    [cell("Wider market", { bold: true }), cell("USD 29.2bn spent on AI agents and assistants in 2026, 65.5bn in 2027 (Gartner)"), cell("Projection, broader than us")],
-    [cell("Where we start", { bold: true }), cell("EU business communication: international teams, healthcare, public sector"), cell("No sourced figure")],
-    [cell("First customers", { bold: true }), cell("80,000+ WorldDirect CCS connections x EUR 3 per seat per month = about EUR 2.9m a year"), cell("Price is our assumption")],
-  ], { x: 0.7, y: 1.7, w: 11.9, colW: [2.6, 6.9, 2.4], border: { type: "solid", color: HEX.accent5, pt: 0.75 }, fill: { color: C.background1 }, margin: 0.12, objectName: "Market table" });
-  s.addNotes("Backup for Q&A. No analyst measures a meaning-layer market, so we size it bottom-up and say so. The EUR 3 per seat price is our own assumption.");
-
   s = pres.addSlide({ masterName: "LIGHT", sectionTitle: "Backup" });
   s.addText("Backup: others move words, we share meaning", { placeholder: "title" });
   s.addTable([
@@ -270,7 +282,9 @@ async function icon(Comp, color, size = 256) {
     "1bn+ monthly generative AI users: DataReportal, Digital 2026",
     "150+ organisations support A2A: Linux Foundation, 2026",
     "50+ languages, in-network live translation: T-Mobile via Business Wire, Feb 2026",
-    "USD 29.2bn / 65.5bn AI agents and assistants spending: Gartner, Sep 2026 (projection)",
+    "1.14bn knowledge workers worldwide: Gartner, Sep 2019 (forecast for 2023)",
+    "208.4m employed in the EU, Q4 2025: Eurostat",
+    "UC&C market USD 69.2bn in 2024: IDC, Apr 2025",
     "80,000+ CCS connections, no transfer to third countries: WorldDirect",
     "Full links: pitch/sources.md in our repository",
   ];

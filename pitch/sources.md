@@ -14,4 +14,13 @@
 | AI agents and assistants spending | USD 29.2bn (2026), 65.5bn (2027) | [PROJECTION] global, broader than our category | [Gartner, Sep 2026](https://gartner.com/en/newsroom/press-releases/2026-09-16-gartner-forecasts-worldwide-ai-spending-to-grow-49-point-5-percent-in-2026) |
 | WorldDirect CCS connections | More than 80,000 in production | Company page | [WorldDirect](https://www.world-direct.at/news/cloud-communication-service-wir-sichern-digitale-souveraenitaet-in-uc-systemen) |
 | EU AI Act transparency | Art. 50 applies since 2 August 2026 | Official | [European Commission](https://commission.europa.eu/news-and-media/news/safer-and-more-transparent-ai-2026-08-02_en) |
+| Knowledge workers worldwide (TAM) | 1.14 billion by 2023 | [PROJECTION] Gartner forecast from 2019 | [Gartner, Sep 2019](https://www.gartner.com/en/newsroom/press-releases/09-24-2019-gartner-says-worldwide-social-software-and-collaboration-revenue-to-nearly-double-by-2023) |
+| Employed persons in the EU (SAM) | 208.4 million, Q4 2025 | Official statistics, via aggregator | [Eurostat via Trading Economics](https://tradingeconomics.com/european-union/employed-persons) |
+| A1 Group footprint | 30.2m mobile subscribers, 6.5m fixed RGUs, 7 markets, end of 2025 | Company report | [A1 Group Q4 2025](https://a1.group/wp-content/uploads/sites/6/2026/02/A1-Group-–-Earnings-Update-Q4-2025.pdf) |
+| Unified communications and collaboration market | USD 69.2bn in 2024, Microsoft 45.6% | Analyst data | [IDC, Apr 2025](https://www.idc.com/resource-center/press-releases/worldwide-ucc-revenues-grew-7-8-yoy-in-2024-with-the-worldwide-cpaas-market-following-closely-at-7-7-yoy-according-to-idcs-worldwide-quarterly-unified-communications-and-collaboration-tracker/) |
+| Language services market | About USD 72.6bn in 2025 | [MEDIA] secondhand summary of Nimdzi 100 2026 | [Multilingual](https://multilingual.com/2026-nimdzi-100-published-free-to-access/) |
+| European UCaaS market | USD 11.1bn (2024), 17.5bn (2030) | [PROJECTION] research firm summary | [Frost & Sullivan](https://store.frost.com/analysis-of-european-ucaas-market-2024-2030.html) |
+| AI share of UCaaS spend | 5% (2026) to 30% (2029) | [PROJECTION] [MEDIA] reported from Gartner | [UC Today](https://www.uctoday.com/unified-communications/who-are-gartners-2026-ucaas-magic-quadrant-leaders-and-who-just-got-cut/) |
+| EU share of workers on business communication tools | 50% | **[ASSUMPTION]** | n/a |
+| A1 Group business seats by year 5 | 300,000 | **[ASSUMPTION]** | n/a |
 | Price per seat | EUR 3 per seat per month | **[ASSUMPTION]** our own working figure, not a statistic | n/a |

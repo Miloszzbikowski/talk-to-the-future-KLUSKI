@@ -81,21 +81,24 @@
 
 ## 5. Market size
 
-**Slide headline:** Every conversation between people who don't share ground.
+**Slide headline:** A EUR 41bn market. We start with WorldDirect.
 
-**Honest framing:** No analyst measures a "meaning layer" market, so we size it bottom-up and say so. [GAP]
+Full workings, cross-checks and weak spots: `pitch/market-sizing.md`. Sized bottom-up as seats x price, because no analyst measures a "meaning layer" category. Price: EUR 3 per seat per month = EUR 36 a year [ASSUMPTION].
 
-| Layer | Figure | Label | Source |
-|---|---|---|---|
-| **Problem size (cost of misunderstanding)** | USD 1.2 trillion a year in US businesses alone | [VENDOR] modelled estimate | Grammarly and Harris Poll, 2022 |
-| **TAM (wider spend we compete for)** | USD 29.2 billion spent on AI agents and assistants in 2026, 65.5 billion in 2027 | [PROJECTION], global, broader than our category | Gartner, Sep 2026 |
-| **SAM (where we start)** | Business communication in the EU: international teams, healthcare, public sector, customer service | [GAP] no sourced figure | n/a |
-| **SOM (first customers)** | WorldDirect's CCS platform has more than 80,000 connections in production. At an assumed EUR 3 per seat per month, that is about EUR 2.9 million a year. | 80,000 is sourced; the price is [ASSUMPTION] | WorldDirect |
+| | Who | Seats | Per year | Source |
+|---|---|---|---|---|
+| **TAM** worldwide | Knowledge workers worldwide | 1.14 billion | **EUR 41bn** | Gartner forecast for 2023 [PROJECTION] |
+| **SAM** EU | EU workers on business communication tools | 104m (208.4m employed x 50% [ASSUMPTION]) | **EUR 3.7bn** | Eurostat, Q4 2025 |
+| **SOM** start | WorldDirect CCS business connections | 80,000+ | **EUR 2.9m** | WorldDirect |
+
+Growth path [ASSUMPTION]: 8,000 seats in year 1 (EUR 0.3m), the full CCS base (EUR 2.9m), then A1 Group business customers in 7 countries, about 300,000 seats by year 5 (EUR 10.8m).
+
+**Cross-check:** businesses already spend about USD 140bn a year on moving words: USD 69.2bn on unified communications and collaboration (IDC, 2024) plus about USD 72.6bn on language services (Nimdzi 2026, secondhand summary). Gartner expects AI features to grow from 5% to 30% of UCaaS spend by 2029 [PROJECTION, MEDIA].
 
 **Say it (if used):**
-> "Miscommunication costs US businesses alone an estimated 1.2 trillion dollars a year. We start where WorldDirect already carries the conversations: more than 80,000 business phone connections."
+> "Every knowledge worker on Earth is our market: 41 billion euros a year. We start where WorldDirect already carries the calls: 80,000 business connections, ready to switch on."
 
-**Notes:** Never call the Gartner figure "our market". Say "the wider AI assistant market". The EUR 3 price is our assumption; say so if asked.
+**Notes:** The price, the 50% EU share and the 300,000 A1 seats are our assumptions; say so if asked. Ask WorldDirect on site what per-seat price is realistic.
 
 ---
 
@@ -180,7 +183,7 @@ About 400 to 450 spoken words at a calm pace. Sections 5, 6 and 8 go to Q&A prep
 | 2:40 to 2:50 | 8. Business model | "Sold by WorldDirect inside the network that already carries the conversation, hosted in the EU." |
 | 2:50 to 3:00 | Close and 9. Team | "In 2026 we had a receipt for every parcel, but none for being understood." Team names on the last slide. |
 
-**Cut from the spoken pitch:** market size and competition. Keep them as backup slides and in `pitch/qa-prep.md`.
+**Cut from the spoken pitch:** competition, and market size unless there is time (one line: "a 41 billion euro market, starting with WorldDirect's 80,000 connections"). Keep them as backup slides and in `pitch/qa-prep.md`.
 
 ## Likely jury questions (short answers)
 
