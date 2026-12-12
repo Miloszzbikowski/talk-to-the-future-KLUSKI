@@ -60,6 +60,17 @@ h2{font-size:56px;line-height:1.08;letter-spacing:-.02em;font-weight:800;margin:
 .legend{position:absolute;bottom:-10px;left:0;right:0;display:flex;justify-content:center;gap:28px;font-size:16px;color:var(--lav2)}
 .legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;vertical-align:1px}
 .legend .ls::before{background:var(--coral)} .legend .lm::before{background:var(--peri)}
+.logo-wrap{position:relative;width:640px;height:460px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.logo{width:340px;height:340px;position:relative;z-index:1;filter:drop-shadow(0 30px 60px rgba(124,131,253,.35))}
+.glow{position:absolute;left:50%;top:44%;width:420px;height:420px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(124,131,253,.35),rgba(255,107,91,.12) 45%,transparent 70%)}
+.active .glow{animation:breathe 4s ease-in-out 1s infinite}
+@keyframes breathe{50%{transform:translate(-50%,-50%) scale(1.08);opacity:.75}}
+.logo .eq1,.logo .eq2{transform-box:fill-box;transform-origin:left center;transform:scaleX(0);transition:transform .7s var(--ease)}
+.active .logo .eq1{transform:none;transition-delay:1s}.active .logo .eq2{transform:none;transition-delay:1.2s}
+.logo .badge{transform-box:fill-box;transform-origin:center;transform:scale(0);transition:transform .5s cubic-bezier(.3,1.6,.5,1)}
+.active .logo .badge{transform:none;transition-delay:1.5s}
+.logo-cap{margin-top:26px;display:flex;gap:16px;align-items:center;font-size:22px;letter-spacing:.2em;text-transform:uppercase;color:var(--lav2)}
+.logo-cap b{font-size:30px;color:var(--teal);letter-spacing:0}
 /* ---------- slide 2 ---------- */
 .hmw{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center}
 .card-w{background:#fff;color:var(--ink);border-radius:18px;padding:44px 48px;box-shadow:0 30px 60px rgba(0,0,0,.35)}
@@ -297,10 +308,17 @@ body.present #exitp{display:block}
       <div class="tagline r" style="--d:350">Be understood as you meant it.</div>
       <div class="event r" style="--d:550">Talk to the Future · WorldDirect challenge · 12 December 2026</div>
     </div>
-    <div class="venn">
-      <div class="c c1"></div><div class="c c2"></div>
-      <div class="meant"><b>✳</b>what is meant</div>
-      <div class="legend r" style="--d:2600"><span class="ls">What is said</span><span class="lm">What is meant</span></div>
+    <div class="logo-wrap r z" style="--d:500">
+      <div class="glow"></div>
+      <svg class="logo" viewBox="0 0 220 220" role="img" aria-label="Common Ground logo: a speech bubble with an equals sign, what is said equals what is meant">
+        <defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF6B5B"/><stop offset="1" stop-color="#7C83FD"/></linearGradient></defs>
+        <rect x="10" y="10" width="200" height="200" rx="52" fill="url(#lg)"/>
+        <path d="M58 56h104a22 22 0 0 1 22 22v52a22 22 0 0 1-22 22H98l-30 26v-26H58a22 22 0 0 1-22-22V78a22 22 0 0 1 22-22z" fill="#fff"/>
+        <rect class="eq1" x="78" y="86" width="64" height="11" rx="5.5" fill="#1B1F3B"/>
+        <rect class="eq2" x="78" y="110" width="64" height="11" rx="5.5" fill="#1B1F3B"/>
+        <g class="badge"><circle cx="178" cy="176" r="30" fill="#2EC4B6" stroke="#1B1F3B" stroke-width="6"/><path d="M164 176l10 10 19-20" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g>
+      </svg>
+      <div class="logo-cap r" style="--d:1700"><span>said</span><b>=</b><span>meant</span></div>
     </div>
   </div>
   <div class="foot"><span>Communication 2036</span><span class="pg"></span></div>
